@@ -190,6 +190,7 @@ function vCuts(){
  const rows=evs.map(e=>{const t=s.times?.[e];const b=ps(t?.t);return `<div class="grid row" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${b!=null?esc(fmt(b)):'<span class="na">add</span>'}</div>${cell('ct',e,b,t?.d)}${cell('isca',e,b,t?.d)}</div>`}).join('');
  near.sort((a,b)=>a.pct-b.pct);
  h+=`<h2 style="font-size:34px">${esc(s.name)}</h2><p class="mute">Age ${L.ct.a} for CT AG (${dlabel(ageDate('ct'),{month:'short',day:'numeric',year:'numeric'})}) · age ${L.isca.a} for ISCA (${dlabel(ageDate('isca'),{month:'short',day:'numeric',year:'numeric'})})</p>
+ ${fastBar(s)}
  <div class="kpis"><div class="kpi"><div class="num">${cnt.ct[0]}<small style="font-size:22px"> / ${cnt.ct[1]}</small></div><span>CT AG cuts made · ${esc(L.ct.g||'no group')}</span></div><div class="kpi"><div class="num">${cnt.isca[0]}<small style="font-size:22px"> / ${cnt.isca[1]}</small></div><span>ISCA cuts made · age ${L.isca.a}</span></div></div>`;
  if(near.length)h+=`<div class="card"><h3 style="font-size:22px">Closest next cuts</h3><ol class="targets">${near.slice(0,3).map(n=>`<li><b>${EVN[n.e]}</b> ${STD[n.k].short}: ${fmt(n.gap)} to drop (${(n.pct*100).toFixed(1)}%)</li>`).join('')}</ol></div>`;
  h+=`<div class="grid ghead"><div>Event</div><div>Best</div><div>CT AG</div><div>ISCA</div></div>${rows}
@@ -223,7 +224,34 @@ function vMeets(){
   <div class="acts"><span class="sp"></span><button class="ghost" data-act="delmeet" data-id="${esc(m.id)}">Delete meet</button></div></section>`}).join('');
 }
 function vSwimmers(){
- return S.sw.map(s=>`<div class="card"><h2 style="font-size:28px">${esc(s.name)}</h2><p class="mute">${s.sex==='M'?'Boy':'Girl'} · ${s.dob?'Born '+esc(dlabel(s.dob,{month:'long',day:'numeric',year:'numeric'}))+' · age '+ageOn(s.dob,todayStr()):'No birthday yet'}</p><button class="ghost" data-act="editsw" data-id="${esc(s.id)}">Edit</button></div>`).join('')+`<button class="pri" data-act="addsw">Add swimmer</button>`;
+ return S.sw.map(s=>`<div class="card"><h2 style="font-size:28px">${esc(s.name)}</h2><p class="mute">${s.sex==='M'?'Boy':'Girl'} · ${s.dob?'Born '+esc(dlabel(s.dob,{month:'long',day:'numeric',year:'numeric'}))+' · age '+ageOn(s.dob,todayStr()):'No birthday yet'}</p>
+ <p class="small">CT Swimming: ${s.fastId?`linked to ${esc(s.fastName||'swimmer')}${s.fastClub?' ('+esc(s.fastClub)+')':''}`:'not linked'}</p>
+ <div class="acts"><button class="ghost" data-act="editsw" data-id="${esc(s.id)}">Edit</button><button class="ghost" data-act="fastlink" data-id="${esc(s.id)}">${s.fastId?'Change CT Swimming link':'Link to CT Swimming'}</button></div></div>`).join('')+`<button class="pri" data-act="addsw">Add swimmer</button>`;
+}
+/* CT Swimming (FAST) */
+const ago=iso=>{if(!iso)return '';const m=Math.round((Date.now()-new Date(iso))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+function fastBar(s){
+ const msg=S.fastMsg?.id===s.id?`<p class="small ${S.fastMsg.err?'err':''}">${esc(S.fastMsg.text)}</p>`:'';
+ if(!s.fastId)return `<div class="acts"><button class="ghost" data-act="fastlink" data-id="${esc(s.id)}">Link to CT Swimming times</button></div>${msg}`;
+ return `<div class="acts" style="align-items:center"><button class="pri" data-act="fastsync" data-id="${esc(s.id)}"${S.fastBusy?' disabled':''}>${S.fastBusy?'Updating…':'Update from CT Swimming'}</button><span class="small mute">${s.fastSyncedAt?'Last updated '+ago(s.fastSyncedAt):'Not updated yet'}</span></div>${msg}`;
+}
+async function fastLink(id){
+ const s=S.sw.find(x=>x.id===id);if(!s)return;
+ const last=s.name.trim().split(/\s+/).pop();
+ S.fastMsg={id,text:`Searching CT Swimming for "${last}"…`};render();
+ let res;try{res=(await api('fast-search?last='+encodeURIComponent(last))).results}catch(e){S.fastMsg={id,err:1,text:e.message};render();return}
+ S.fastMsg=null;render();
+ if(!res.length){S.fastMsg={id,err:1,text:`No CT Swimming swimmers found with the last name "${last}". Check the name on the Swimmers tab.`};render();return}
+ const pick=res.find(r=>r.name.toLowerCase()===s.name.toLowerCase())||res.find(r=>r.fastId===s.fastId)||res[0];
+ openSheet(`Link ${s.name}`,[{id:'f',label:'CT Swimming swimmer',type:'select',value:pick.fastId,options:res.map(r=>[r.fastId,`${r.name}${r.club?' ('+r.club+')':''}`]),help:'Pick the right swimmer; the team code is in brackets.'}],
+  async v=>{const r=res.find(x=>x.fastId===v.f);await put('swimmers',{...s,fastId:r.fastId,fastName:r.name,fastClub:r.club});S.sel=s.id;S.tab='cuts';fastSync(s.id)},null);
+}
+async function fastSync(id){
+ if(S.fastBusy)return;S.fastBusy=true;S.fastMsg=null;render();
+ try{const r=await api(`fast-sync/${encodeURIComponent(id)}`,'POST');apply(r);const y=r.sync,n=y.added.length+y.faster.length;
+  S.fastMsg={id,text:n?`Updated ${n} event${n>1?'s':''} from CT Swimming${y.faster.length?` (${y.faster.length} faster than before)`:''}.`+(y.keptOwn.length?` Kept ${y.keptOwn.length} faster time${y.keptOwn.length>1?'s':''} you entered yourself.`:''):'Already up to date with CT Swimming.'+(y.keptOwn.length?` Your own entries are faster in ${y.keptOwn.length} event${y.keptOwn.length>1?'s':''}.`:'')}}
+ catch(e){S.fastMsg={id,err:1,text:e.message}}
+ S.fastBusy=false;render();
 }
 let stdSel={k:'ct',g:'13-14',sx:'F'};
 function vStandards(){
@@ -291,6 +319,8 @@ document.addEventListener('click',ev=>{
  if(a==='addsw')editSwimmer(null);
  else if(a==='editsw')editSwimmer(t.dataset.id);
  else if(a==='addtime')editTime(null);
+ else if(a==='fastlink')fastLink(t.dataset.id);
+ else if(a==='fastsync')fastSync(t.dataset.id);
  else if(a==='parse')parseEmail();
  else if(a==='savedraft'){const m=S.draft;S.draft=null;$('#em_t').value='';put('meets',m)}
  else if(a==='dropdraft'){S.draft=null;$('#em_prev').innerHTML=''}

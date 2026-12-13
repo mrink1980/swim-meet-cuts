@@ -1,5 +1,5 @@
 name: Swim Meet Cuts
-version: "1.1.0"
+version: "1.2.0"
 slug: swim_meet_cuts
 description: Swimmers' best times vs CT Age Group and ISCA cuts, plus meet timetables from coach emails.
 url: https://github.com/mrink1980/swim-meet-cuts

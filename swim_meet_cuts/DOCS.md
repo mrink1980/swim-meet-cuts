@@ -9,6 +9,15 @@ A phone app for swim parents:
 
 All data is stored on the Pi in `/data/swimcuts.json` and is included in Home Assistant backups.
 
+## Best times from CT Swimming
+
+Each swimmer can be linked to their record in CT Swimming's FAST times database:
+
+1. On the **Swimmers** tab, tap **Link to CT Swimming**. The app searches FAST by last name and shows the matches with their team codes; pick the right swimmer.
+2. On the **Cuts** tab, tap **Update from CT Swimming** whenever you want fresh times.
+
+Only short course yard times are used. A FAST time replaces yours when it is faster or when you have no time for that event. If you typed in a faster time yourself (for example from a meet CT Swimming hasn't loaded yet), yours is kept. The app contacts CT Swimming only when you tap the button.
+
 ## Opening it
 
 - **In Home Assistant**: use "Swim Cuts" in the sidebar.

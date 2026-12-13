@@ -46,5 +46,7 @@ swim_meet_cuts/
 | GET | `api/state` | swimmers, meets, overrides, whether the email reader is on |
 | PUT/DELETE | `api/swimmers/:id` | save or remove a swimmer (including best times) |
 | PUT/DELETE | `api/meets/:id` | save or remove a meet |
+| GET | `api/fast-search?last=Name` | search CT Swimming FAST by last name |
+| POST | `api/fast-sync/:id` | pull the linked swimmer's best SCY times from FAST and merge them |
 | PUT | `api/overrides` | edited cut times and age-up dates |
 | POST | `api/parse-email` | `{text, firstDay}` → meet JSON (needs an API key) |

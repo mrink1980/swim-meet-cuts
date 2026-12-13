@@ -94,6 +94,77 @@ async function parseEmail(text, firstDay) {
   return meet;
 }
 
+// ---------- CT Swimming FAST times database ----------
+// Looked up only when someone taps a button in the app (personal use, no polling).
+const FAST = 'https://fast.ctswim.org/CTNet/';
+const FAST_UA = 'SwimMeetCuts/1.2 (personal family app; Home Assistant)';
+const unent = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
+const strip = s => unent(s.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+const hidden = (h, n) => { const m = h.match(new RegExp(`name="${n}"[^>]*value="([^"]*)"`)); return m ? unent(m[1]) : ''; };
+async function fastGet(url, init = {}) {
+  const r = await fetch(url, { ...init, headers: { 'user-agent': FAST_UA, ...(init.headers || {}) }, redirect: 'manual', signal: AbortSignal.timeout(20000) });
+  return r;
+}
+async function fastSearch(last) {
+  const page = await (await fastGet(FAST + 'DatabaseQuery.aspx?Opt=BT')).text();
+  const fd = new FormData();
+  for (const n of ['__VIEWSTATE', '__VIEWSTATEGENERATOR', '__EVENTVALIDATION']) fd.append(n, hidden(page, n));
+  fd.append('ddl_SearchType', 'Last Name Starts With');
+  fd.append('tb_SearchFor', last);
+  fd.append('_ctl0', 'Search');
+  const h = await (await fastGet(FAST + 'DatabaseQuery.aspx?Opt=BT', { method: 'POST', body: fd })).text();
+  const out = [];
+  const re = /name="SwimmerSelect" value="([^"]+)"[^>]*\/?>\s*<label[^>]*>([^<]*)<\/label>/g;
+  let m;
+  while ((m = re.exec(h))) {
+    const label = unent(m[2]).trim();
+    const lm = label.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+    out.push({ fastId: unent(m[1]), name: lm ? lm[1] : label, club: lm ? lm[2] : '' });
+  }
+  return out;
+}
+const STROKE = { Freestyle: 'FR', Backstroke: 'BK', Breaststroke: 'BR', Butterfly: 'FL', 'Individual Medley': 'IM' };
+const secs = t => { const m = String(t).match(/^(?:(\d+):)?(\d+(?:\.\d+)?)/); return m ? (m[1] ? +m[1] * 60 : 0) + parseFloat(m[2]) : null; };
+const fmtT = x => { const m = Math.floor(x / 60), s = (x - m * 60).toFixed(2); return m ? `${m}:${s.padStart(5, '0')}` : s; };
+async function fastBestTimes(fastId) {
+  const r = await fastGet(FAST + 'BestTimes.aspx?id=' + encodeURIComponent(fastId));
+  if (r.status !== 200) throw Object.assign(new Error('CT Swimming did not return best times for this swimmer.'), { status: 502 });
+  const h = await r.text();
+  const title = h.match(/Best Times Report[\s\S]*?<\/tr>\s*<tr[^>]*>([\s\S]*?)<\/tr>/);
+  const times = {};
+  for (const row of h.split(/<\/tr>/i)) {
+    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(c => strip(c[1]));
+    if (cells.length < 4) continue;
+    const dm = cells[0].match(/^(\d+)Y$/); // short course yards only
+    const ev = dm && STROKE[cells[1]] ? STROKE[cells[1]] + dm[1] : null;
+    const x = secs(cells[2]);
+    const d = cells[3].match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (!ev || x == null) continue;
+    const iso = d ? `${d[3]}-${d[1].padStart(2, '0')}-${d[2].padStart(2, '0')}` : '';
+    if (!times[ev] || x < times[ev].x) times[ev] = { x, t: fmtT(x), d: iso };
+  }
+  return { times, who: title ? strip(title[1]) : '' };
+}
+async function fastSync(id) {
+  const s = db.swimmers[id];
+  if (!s) throw Object.assign(new Error('Swimmer not found'), { status: 404 });
+  if (!s.fastId) throw Object.assign(new Error('Link this swimmer to CT Swimming first.'), { status: 400 });
+  const { times } = await fastBestTimes(s.fastId);
+  if (!Object.keys(times).length) throw Object.assign(new Error('No short course yard times found in CT Swimming for this swimmer.'), { status: 404 });
+  const cur = { ...(s.times || {}) }, added = [], faster = [], keptOwn = [];
+  for (const [ev, f] of Object.entries(times)) {
+    const mine = cur[ev], mx = secs(mine?.t);
+    if (mx == null) { cur[ev] = { t: f.t, d: f.d, src: 'fast' }; added.push(ev); }
+    else if (f.x < mx - 0.001) { cur[ev] = { t: f.t, d: f.d, src: 'fast' }; faster.push(ev); }
+    else if (f.x > mx + 0.001) keptOwn.push(ev);
+    else if (mine.src !== 'fast' && !mine.d && f.d) cur[ev] = { ...mine, d: f.d, src: 'fast' };
+  }
+  db.swimmers[id] = { ...s, times: cur, fastSyncedAt: new Date().toISOString() };
+  save(db);
+  return { added, faster, keptOwn };
+}
+
 // ---------- HTTP ----------
 const server = http.createServer(async (req, res) => {
   try {
@@ -116,6 +187,17 @@ const server = http.createServer(async (req, res) => {
           save(db); return send(res, 200, state());
         }
         if (req.method === 'DELETE') { delete db[col][id]; save(db); return send(res, 200, state()); }
+      }
+      if (col === 'fast-search' && req.method === 'GET') {
+        const last = (url.searchParams.get('last') || '').trim();
+        if (last.length < 2 || last.length > 40) return send(res, 400, { error: 'Enter at least 2 letters of the last name.' });
+        try { return send(res, 200, { results: await fastSearch(last) }); }
+        catch (e) { return send(res, 502, { error: 'Could not reach CT Swimming. Try again in a minute.' }); }
+      }
+      if (col === 'fast-sync' && id && req.method === 'POST') {
+        if (!validId(id)) return send(res, 400, { error: 'Bad id' });
+        try { const r = await fastSync(id); return send(res, 200, { ...state(), sync: r }); }
+        catch (e) { return send(res, e.status || 502, { error: e.status ? e.message : 'Could not reach CT Swimming. Try again in a minute.' }); }
       }
       if (col === 'overrides' && req.method === 'PUT') {
         db.overrides = await readBody(req); save(db); return send(res, 200, state());
