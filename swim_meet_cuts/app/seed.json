@@ -1,0 +1,154 @@
+{
+  "swimmers": {},
+  "meets": {
+    "wesleyan-2026": {
+      "id": "wesleyan-2026",
+      "name": "WHAT Wesleyan Winter Classic – Trials/Finals",
+      "venue": "Freeman Athletic Center, Wesleyan University",
+      "address": "161 Cross Street, Middletown, CT",
+      "arriveBeforeMin": 15,
+      "days": [
+        {
+          "date": "2026-12-10",
+          "sessions": [
+            {
+              "label": "Thursday session",
+              "kind": "session",
+              "minAge": null,
+              "maxAge": null,
+              "warmup": "15:00",
+              "start": "16:30",
+              "end": "20:00"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "sessions": [
+            {
+              "label": "13 & Over Trials",
+              "kind": "trials",
+              "minAge": 13,
+              "maxAge": null,
+              "warmup": "06:30",
+              "start": "08:00",
+              "end": "11:00"
+            },
+            {
+              "label": "12 & Under Trials",
+              "kind": "trials",
+              "minAge": null,
+              "maxAge": 12,
+              "warmup": "11:30",
+              "start": "12:30",
+              "end": "15:30"
+            },
+            {
+              "label": "All Ages Finals",
+              "kind": "finals",
+              "minAge": null,
+              "maxAge": null,
+              "warmup": "16:00",
+              "start": "17:00",
+              "end": "20:00"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "sessions": [
+            {
+              "label": "13 & Over Trials",
+              "kind": "trials",
+              "minAge": 13,
+              "maxAge": null,
+              "warmup": "06:30",
+              "start": "08:00",
+              "end": "11:30"
+            },
+            {
+              "label": "12 & Under Trials",
+              "kind": "trials",
+              "minAge": null,
+              "maxAge": 12,
+              "warmup": "12:00",
+              "start": "13:00",
+              "end": "16:00"
+            },
+            {
+              "label": "All Ages Finals",
+              "kind": "finals",
+              "minAge": null,
+              "maxAge": null,
+              "warmup": "17:00",
+              "start": "18:00",
+              "end": "20:30"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-13",
+          "sessions": [
+            {
+              "label": "13 & Over Trials",
+              "kind": "trials",
+              "minAge": 13,
+              "maxAge": null,
+              "warmup": "06:30",
+              "start": "08:00",
+              "end": "11:30"
+            },
+            {
+              "label": "12 & Under Trials",
+              "kind": "trials",
+              "minAge": null,
+              "maxAge": 12,
+              "warmup": "12:00",
+              "start": "13:00",
+              "end": "16:00"
+            },
+            {
+              "label": "All Ages Finals",
+              "kind": "finals",
+              "minAge": null,
+              "maxAge": null,
+              "warmup": "16:00",
+              "start": "17:00",
+              "end": "20:00"
+            }
+          ]
+        }
+      ],
+      "finalsRules": [
+        {
+          "minAge": 15,
+          "maxAge": null,
+          "text": "Top 30 return for finals; top 20 in the 400 IM and 500 Free."
+        },
+        {
+          "minAge": 13,
+          "maxAge": 14,
+          "text": "Top 20 return for finals; top 10 in the 400 IM and 500 Free."
+        },
+        {
+          "minAge": 11,
+          "maxAge": 12,
+          "text": "Top 20 return for finals. 200 Fly, 200 Back, 200 Breast and 400 IM are timed finals."
+        },
+        {
+          "minAge": null,
+          "maxAge": 10,
+          "text": "Top 10 in events of 100 yards or shorter return for finals; all other events are timed finals."
+        }
+      ],
+      "reminders": [
+        "Arrive 15 minutes before warm-ups start.",
+        "Team suits for all preliminary sessions.",
+        "Finalists may wear a tech suit at finals.",
+        "No deck chairs at Wesleyan.",
+        "Bring a water bottle and light snacks."
+      ]
+    }
+  },
+  "overrides": {}
+}

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Swim Cuts">
+<meta name="theme-color" content="#0b4f8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Swim meet cuts</title>
+<meta name="claude:search" content="A phone app for swim parents that compares each swimmer's best short course yard times with championship qualifying cuts and shows how far off each cut is. It also keeps meet timetables with warm-up, start and arrival times, built from a coach's email. Pool-blue lane-line look, like a swim meet scoreboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a2c);--ink:light-dark(#0b1b2b,#e8f2fb);--mute:light-dark(#5b6b7a,#93a9bd);--pool:#0b4f8a;--deep:light-dark(#0b4f8a,#0e3a63);--aqua:#19b5d1;--rope:#e63946;--line:light-dark(#dfe7ee,#173650);--card:light-dark(#f3f7fa,#0b2640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:0;padding:0 16px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.pri{background:var(--pool);color:#fff}.ghost{background:transparent;border:1.5px solid var(--line)}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+a{color:var(--aqua)}.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;padding:20px 16px 0}
+header .in{max-width:900px;margin:0 auto}
+header h1{font-size:40px}
+header p{margin:4px 0 14px;color:#cfe6f7}
+.lane{height:8px;background:repeating-linear-gradient(90deg,var(--rope) 0 18px,#fff 18px 36px)}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:900px;margin:0 auto}
+nav button{background:transparent;color:#cfe6f7;border-radius:10px 10px 0 0;flex:none}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="in">
+<h1>Swim meet cuts</h1>
+<p>Best times against CT Age Group and ISCA standards, plus meet timetables.</p>
+<nav role="tablist">
+<button role="tab" data-tab="cuts" aria-selected="true">Cuts</button>
+<button role="tab" data-tab="meets" aria-selected="false">Meets</button>
+<button role="tab" data-tab="swimmers" aria-selected="false">Swimmers</button>
+<button role="tab" data-tab="standards" aria-selected="false">Standards</button>
+</nav></div></header>
+<div class="lane"></div>
+
+<style>
+main{max-width:900px;margin:0 auto;padding:16px 16px 80px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:var(--card);border:1.5px solid var(--line)}
+.chip[aria-pressed=true]{background:var(--pool);color:#fff;border-color:var(--pool)}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.kpi{background:var(--deep);color:#fff;border-radius:14px;padding:14px}
+.kpi .num{font-size:44px}.kpi span{display:block;color:#cfe6f7;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr);gap:0 8px;align-items:center}
+.ghead{font-size:13px;color:var(--mute);padding:6px 0;border-bottom:2px solid var(--line)}
+.row{border-bottom:1px solid var(--line);padding:8px 0;cursor:pointer}
+.ev{font-weight:600}.best{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:20px}
+.cut{border-radius:8px;padding:4px 8px;font-size:14px;line-height:1.25;border:1.5px solid transparent}
+.cut b{display:block;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:17px}
+.made{background:var(--pool);color:#fff}.close{border-color:var(--aqua)}.far{color:var(--mute)}
+.na{color:var(--mute);font-size:13px}
+.flag{color:var(--rope);font-weight:700}
+.empty{text-align:center;padding:32px 16px}
+.targets li{margin:4px 0}
+</style>
+<main id="app" aria-live="polite"><p class="mute">Loading…</p></main>
+
+<style>
+#sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet[hidden]{display:none}
+#sf{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+#sf h3{font-size:28px;margin-bottom:12px}
+#sf label{display:block;font-weight:600;margin:10px 0 4px}
+.help{font-size:14px;color:var(--mute);margin:4px 0 0}
+.err{color:var(--rope);min-height:1.2em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.sp{flex:1}
+</style>
+<div id="sheet" hidden><form id="sf" novalidate>
+<h3 id="st"></h3><div id="sfields"></div><p class="err" id="serr"></p>
+<div class="acts"><button type="button" id="sdel" class="ghost">Delete</button><span class="sp"></span><button type="button" id="scancel" class="ghost">Cancel</button><button class="pri" type="submit">Save</button></div>
+</form></div>
+
+<style>
+.day{border-top:2px solid var(--line);padding-top:10px;margin-top:12px}
+.day h3{font-size:24px}
+.today{background:var(--rope);color:#fff;border-radius:6px;padding:0 8px;font-size:15px;margin-left:6px;vertical-align:middle}
+.sess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sess.mine{border-left:5px solid var(--pool);padding-left:10px}
+.sess .t{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:18px;text-align:right;white-space:nowrap}
+.who{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.tag{background:var(--pool);color:#fff;border-radius:6px;padding:1px 8px;font-size:14px}
+.tag.opt{background:transparent;color:var(--ink);border:1.5px solid var(--pool)}
+.arrive{font-weight:700;color:var(--rope)}
+ul.rem{padding-left:20px;margin:6px 0}
+textarea{min-height:180px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+
+<script>
+{
+const EV=[['FR50','50 Free'],['FR100','100 Free'],['FR200','200 Free'],['FR500','500 Free'],['FR1000','1000 Free'],['FR1650','1650 Free'],['BK50','50 Back'],['BK100','100 Back'],['BK200','200 Back'],['BR50','50 Breast'],['BR100','100 Breast'],['BR200','200 Breast'],['FL50','50 Fly'],['FL100','100 Fly'],['FL200','200 Fly'],['IM100','100 IM'],['IM200','200 IM'],['IM400','400 IM']];
+const EVN=Object.fromEntries(EV);
+const K=EV.map(e=>e[0]);
+const mk=(keys,vals)=>{const o={};keys.forEach((k,i)=>{if(vals[i])o[k]=vals[i]});return o};
+const k10=['FR50','FR100','FR200','FR500','BK50','BK100','BR50','BR100','FL50','FL100','IM100','IM200'];
+const k12=['FR50','FR100','FR200','FR500','BK50','BK100','BK200','BR50','BR100','BR200','FL50','FL100','FL200','IM100','IM200'];
+const k14=['FR50','FR100','FR200','FR500','FR1000','FR1650','BK50','BK100','BK200','BR50','BR100','BR200','FL50','FL100','FL200','IM200','IM400'];
+const kI=['FR50','FR100','FR200','FR500','FR1000','FR1650','BK50','BK100','BK200','BR50','BR100','BR200','FL50','FL100','FL200','IM100','IM200','IM400'];
+const STD={
+ ct:{name:'CT Age Group Championships',short:'CT AG',season:'2026–27 short course yards',ageDate:'2027-03-11',
+  ageNote:'Age counts on the first day of the meet. CT has not posted the 2027 meet dates yet; last season it started March 12. Change this date when it is announced.',
+  src:'https://www.ctswim.org/Customer-Content/www/CMS/files/Championships/2027_SC_Seniors/CT_Swimming_2026-27_Age_Group_Time_Standards_FINAL.pdf',
+  group:a=>a<=10?'10U':a<=12?'11-12':a<=14?'13-14':a<=16?'15-16':null,groups:['10U','11-12','13-14','15-16'],
+  t:{'10U':{F:mk(k10,['32.39','1:12.99','2:42.49','7:18.99','38.39','1:24.49','43.49','1:35.99','37.99','1:39.99','1:23.49','3:05.99']),M:mk(k10,['31.79','1:11.49','2:39.99','7:16.99','37.99','1:22.99','43.99','1:36.29','37.29','1:38.99','1:22.99','3:05.99'])},
+   '11-12':{F:mk(k12,['28.39','1:02.69','2:17.59','6:04.99','32.99','1:11.39','2:36.99','37.49','1:21.69','2:57.99','31.49','1:13.49','2:59.49','1:11.99','2:37.49']),M:mk(k12,['27.79','1:00.99','2:14.99','5:59.69','32.79','1:10.79','2:35.99','36.49','1:20.99','2:58.99','31.19','1:12.49','2:58.99','1:10.99','2:33.69'])},
+   '13-14':{F:mk(k14,['26.79','57.49','2:06.59','5:35.99','11:51.99','20:09.99','30.89','1:04.99','2:22.49','34.79','1:15.09','2:43.59','29.69','1:04.99','2:37.99','2:23.19','5:07.99']),M:mk(k14,['24.89','54.99','1:57.29','5:17.99','11:14.99','19:13.29','29.29','1:01.49','2:13.49','32.29','1:09.49','2:33.69','27.49','1:00.49','2:24.99','2:12.99','4:49.99'])},
+   '15-16':{F:mk(k14,['25.79','56.29','2:02.49','5:28.99','11:38.99','19:59.99','29.99','1:02.99','2:18.19','33.99','1:12.99','2:39.99','28.29','1:02.19','2:26.99','2:17.99','4:58.99']),M:mk(k14,['23.59','51.99','1:53.59','5:04.39','10:54.99','18:35.99','27.49','59.49','2:09.99','30.49','1:08.29','2:28.29','25.49','57.69','2:12.49','2:08.09','4:37.59'])}}},
+ isca:{name:'ISCA East Coast Elite Showcase',short:'ISCA',season:'2027 short course yards · St. Petersburg, FL · Mar 29–Apr 2, 2027',ageDate:'2027-03-29',win:['2025-01-01','2027-03-21'],
+  ageNote:'Age counts on March 29, 2027. Times must be swum Jan 1, 2025 – Mar 21, 2027. 13- and 14-year-olds may also swim all 50s once registered. Only the girls 13–14 and boys 11–12 columns are loaded.',
+  src:'https://swimisca.org/wp-content/uploads/2026/09/2027-East-Coast-Elite-Showcase-Meet-Info-9.3.26.pdf',
+  group:a=>String(a),groups:['11','12','13','14'],
+  t:{'13':{F:mk(kI,['28.59','59.59','2:09.59','5:30.49','','19:04.59','31.89','1:05.09','2:20.39','36.99','1:14.69','2:40.99','31.49','1:04.79','2:24.79','','2:25.09','4:53.99'])},
+   '14':{F:mk(kI,['27.99','58.29','2:00.89','5:23.99','','18:39.89','31.39','1:03.39','2:11.89','36.09','1:12.89','2:30.09','30.89','1:03.19','2:14.69','','2:15.59','4:47.69'])},
+   '11':{M:mk(kI,['30.09','1:02.49','2:16.89','5:50.59','12:17.59','','34.89','1:12.09','2:34.09','39.49','1:21.19','2:55.99','33.69','1:11.89','2:37.49','1:12.09','2:36.49','5:15.49'])},
+   '12':{M:mk(kI,['28.09','58.79','2:08.19','5:29.99','11:34.19','','32.69','1:05.99','2:21.99','36.69','1:14.89','2:41.39','31.19','1:05.89','2:25.19','1:06.99','2:25.59','4:56.49'])}}}
+};
+const UNV=new Set(['ct|10U|F|FR200','ct|10U|M|FR200','ct|11-12|F|FR200','ct|11-12|M|FR200','ct|11-12|F|IM100','ct|11-12|M|IM100','ct|10U|F|FL100','ct|10U|M|FL100','isca|11|M|IM100','isca|12|M|IM100']);
+
+const S={mode:null,db:null,sw:[],meets:[],ov:{},sel:null,tab:'cuts',ready:{sw:false,m:false},draft:null};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+const ps=s=>{s=String(s??'').trim();if(!s)return null;const m=s.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);if(!m)return null;const sec=parseFloat(m[2]);if(m[1]&&sec>=60)return null;return (m[1]?+m[1]*60:0)+sec};
+const fmt=x=>{const m=Math.floor(x/60),s=(x-m*60).toFixed(2);return m?`${m}:${s.padStart(5,'0')}`:s};
+const ageOn=(dob,d)=>{if(!dob||!d)return null;const[a,b,c]=dob.split('-').map(Number),[A,B,C]=d.split('-').map(Number);let r=A-a;if(B<b||(B===b&&C<c))r--;return r};
+const dlabel=(d,o)=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',o||{weekday:'long',month:'short',day:'numeric'})};
+const t12=h=>{if(!h)return '—';let[a,b]=h.split(':').map(Number);const ap=a>=12?'PM':'AM';a=a%12||12;return `${a}:${pad(b)} ${ap}`};
+const minus=(h,n)=>{if(!h)return null;let[a,b]=h.split(':').map(Number);let t=a*60+b-n;return `${pad(Math.floor(t/60))}:${pad(t%60)}`};
+const ageDate=k=>S.ov.ageDate?.[k]||STD[k].ageDate;
+const cutOf=(k,g,sex,ev)=>{const o=S.ov.cuts?.[`${k}|${g}|${sex}|${ev}`];if(o)return {t:o,ov:true};const t=STD[k].t[g]?.[sex]?.[ev];return t?{t,unv:UNV.has(`${k}|${g}|${sex}|${ev}`)}:null};
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+/* storage: the add-on's server on the Pi */
+const api=async(path,method='GET',body)=>{const r=await fetch('api/'+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j};
+const sortSw=a=>a.sort((x,y)=>(x.order??0)-(y.order??0)||x.name.localeCompare(y.name));
+const apply=d=>{S.sw=sortSw(d.swimmers||[]);S.meets=d.meets||[];S.ov=d.overrides||{};S.ai=!!d.ai;S.mode='server'};
+const refresh=async()=>{try{apply(await api('state'));if(!$('#sheet').hidden||document.activeElement?.matches('textarea,input,select'))return;render()}catch(e){if(!S.mode)$('#app').innerHTML='<p class="err">Could not reach the Swim Meet Cuts server on the Pi. Pull to refresh or try again shortly.</p>'}};
+const put=async(col,obj)=>{apply(await api(`${col}/${encodeURIComponent(obj.id)}`,'PUT',obj));render()};
+const del=async(col,id)=>{apply(await api(`${col}/${encodeURIComponent(id)}`,'DELETE'));render()};
+const putOv=async ov=>{apply(await api('overrides','PUT',ov));render()};
+
+/* sheet */
+let sheetSave=null,sheetDel=null;
+function openSheet(title,fields,onSave,onDel){
+ $('#st').textContent=title;
+ $('#sfields').innerHTML=fields.map(f=>`<label for="f_${f.id}">${esc(f.label)}</label>`+(f.type==='select'?`<select id="f_${f.id}">${f.options.map(o=>`<option value="${esc(o[0])}"${o[0]===f.value?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="f_${f.id}" type="${f.type||'text'}" value="${esc(f.value||'')}" placeholder="${esc(f.ph||'')}"${f.im?` inputmode="${f.im}"`:''}>`)+(f.help?`<p class="help">${esc(f.help)}</p>`:'')).join('');
+ $('#serr').textContent='';sheetSave=onSave;sheetDel=onDel;$('#sdel').hidden=!onDel;$('#sheet').hidden=false;
+ setTimeout(()=>$('#sfields input,#sfields select')?.focus(),50);
+}
+const closeSheet=()=>{$('#sheet').hidden=true};
+
+/* views */
+function vCuts(){
+ if(!S.sw.length)return `<div class="empty"><h2>No swimmers yet</h2><p class="mute">Add a swimmer with a birthday to compare times.</p><button class="pri" data-act="addsw">Add swimmer</button></div>`;
+ if(!S.sw.find(s=>s.id===S.sel))S.sel=S.sw[0].id;
+ const s=S.sw.find(x=>x.id===S.sel);
+ let h=`<div class="chips">${S.sw.map(x=>`<button class="chip" data-sel="${esc(x.id)}" aria-pressed="${x.id===S.sel}">${esc(x.name)}</button>`).join('')}</div>`;
+ if(!s.dob)return h+`<div class="card empty"><h2>Add ${esc(s.name)}'s birthday</h2><p class="mute">The age group for each championship depends on age on the meet's first day.</p><button class="pri" data-act="editsw" data-id="${esc(s.id)}">Add birthday</button></div>`;
+ const sx=s.sex||'F',L={};
+ for(const k of ['ct','isca']){const a=ageOn(s.dob,ageDate(k));const g=STD[k].group(a);L[k]={a,g,has:!!(g&&STD[k].t[g]?.[sx])||Object.keys(S.ov.cuts||{}).some(c=>c.startsWith(`${k}|${g}|${sx}|`))}}
+ const evs=K.filter(e=>['ct','isca'].some(k=>L[k].has&&cutOf(k,L[k].g,sx,e))||s.times?.[e]);
+ const cnt={ct:[0,0],isca:[0,0]},near=[];
+ const cell=(k,e,b,bd)=>{if(!L[k].has)return `<span class="na">not loaded</span>`;const c=cutOf(k,L[k].g,sx,e);if(!c)return `<span class="na">no cut</span>`;const ct=ps(c.t);cnt[k][1]++;const mk=c.unv?'<span class="flag" title="Check against the source">*</span>':'';
+  if(b==null)return `<div class="cut far"><b>${esc(c.t)}${mk}</b>—</div>`;
+  const out=k==='isca'&&bd&&(bd<STD.isca.win[0]||bd>STD.isca.win[1]);
+  const gap=b-ct;if(gap<=0&&!out){cnt[k][0]++;return `<div class="cut made"><b>${esc(c.t)}${mk}</b>✓ ${fmt(-gap)} under</div>`}
+  if(gap>0)near.push({k,e,gap,pct:gap/ct});
+  return `<div class="cut ${gap/ct<=.03?'close':'far'}"><b>${esc(c.t)}${mk}</b>${out?'date outside window':'+'+fmt(gap)}</div>`};
+ const rows=evs.map(e=>{const t=s.times?.[e];const b=ps(t?.t);return `<div class="grid row" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${b!=null?esc(fmt(b)):'<span class="na">add</span>'}</div>${cell('ct',e,b,t?.d)}${cell('isca',e,b,t?.d)}</div>`}).join('');
+ near.sort((a,b)=>a.pct-b.pct);
+ h+=`<h2 style="font-size:34px">${esc(s.name)}</h2><p class="mute">Age ${L.ct.a} for CT AG (${dlabel(ageDate('ct'),{month:'short',day:'numeric',year:'numeric'})}) · age ${L.isca.a} for ISCA (${dlabel(ageDate('isca'),{month:'short',day:'numeric',year:'numeric'})})</p>
+ <div class="kpis"><div class="kpi"><div class="num">${cnt.ct[0]}<small style="font-size:22px"> / ${cnt.ct[1]}</small></div><span>CT AG cuts made · ${esc(L.ct.g||'no group')}</span></div><div class="kpi"><div class="num">${cnt.isca[0]}<small style="font-size:22px"> / ${cnt.isca[1]}</small></div><span>ISCA cuts made · age ${L.isca.a}</span></div></div>`;
+ if(near.length)h+=`<div class="card"><h3 style="font-size:22px">Closest next cuts</h3><ol class="targets">${near.slice(0,3).map(n=>`<li><b>${EVN[n.e]}</b> ${STD[n.k].short}: ${fmt(n.gap)} to drop (${(n.pct*100).toFixed(1)}%)</li>`).join('')}</ol></div>`;
+ h+=`<div class="grid ghead"><div>Event</div><div>Best</div><div>CT AG</div><div>ISCA</div></div>${rows}
+ <p class="small mute">Tap an event to enter or change a best time (yards). Blue = cut made, outlined = within 3%. <span class="flag">*</span> = cut to double-check on the source sheet.</p>
+ <div class="acts"><button class="ghost" data-act="addtime">Add time for another event</button></div>`;
+ return h;
+}
+function sessFor(sess,age){if(age==null)return false;return (sess.minAge==null||age>=sess.minAge)&&(sess.maxAge==null||age<=sess.maxAge)}
+function vMeets(){
+ const td=todayStr();
+ const ms=[...S.meets].sort((a,b)=>(b.days?.[0]?.date||'').localeCompare(a.days?.[0]?.date||''));
+ let h=`<details class="card" ${ms.length?'':'open'}><summary>Add a meet from a coach's email</summary>
+ <label for="em_d">First day of the meet</label><input id="em_d" type="date">
+ <label for="em_t">Paste the email</label><textarea id="em_t" placeholder="Paste the coach's email here"></textarea>
+ <div class="acts"><button class="pri" data-act="parse">Read the email</button></div><p class="err" id="em_err"></p><div id="em_prev"></div></details>`;
+ if(!ms.length)return h+`<p class="mute">No meets yet.</p>`;
+ return h+ms.map(m=>{
+  const first=m.days?.[0]?.date,ages=S.sw.map(s=>({s,a:ageOn(s.dob,first)}));
+  const ab=m.arriveBeforeMin??0;
+  const days=(m.days||[]).map(d=>{const past=d.date<td,isT=d.date===td;
+   const ss=(d.sessions||[]).map(x=>{const who=ages.filter(o=>sessFor(x,o.a));const fin=x.kind==='finals';
+    return `<div class="sess ${who.length?'mine':''}"><div><b>${esc(x.label)}</b>${who.length&&x.warmup&&ab?`<div class="arrive">Arrive ${t12(minus(x.warmup,ab))}</div>`:''}</div>
+    <div class="t">WU ${t12(x.warmup)}<br>Start ${t12(x.start)}<br><span class="mute">~${t12(x.end)}</span></div>
+    ${who.length?`<div class="who">${who.map(o=>`<span class="tag ${fin?'opt':''}">${esc(o.s.name)}${fin?' if qualified':''}</span>`).join('')}</div>`:''}</div>`}).join('');
+   return `<details class="day" ${past&&!isT?'':'open'}><summary><h3>${dlabel(d.date)}${isT?'<span class="today">Today</span>':''}</h3></summary>${ss}</details>`}).join('');
+  const fr=(m.finalsRules||[]).length?`<h3 style="font-size:20px;margin-top:14px">Finals</h3>${ages.filter(o=>o.a!=null).map(o=>{const r=m.finalsRules.find(r=>sessFor(r,o.a));return r?`<p><b>${esc(o.s.name)} (${o.a}):</b> ${esc(r.text)}</p>`:''}).join('')}`:'';
+  return `<section class="card"><h2 style="font-size:30px">${esc(m.name)}</h2><p class="mute">${esc(m.venue||'')}${m.address?`<br>${esc(m.address)}`:''}</p>
+  <div class="who">${ages.map(o=>`<span class="tag">${esc(o.s.name)}${o.a!=null?' · '+o.a:''}</span>`).join('')}</div>
+  ${ab?`<p class="small">Arrival times are ${ab} min before warm-up.</p>`:''}${days}${fr}
+  ${(m.reminders||[]).length?`<h3 style="font-size:20px;margin-top:14px">Reminders</h3><ul class="rem">${m.reminders.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
+  <div class="acts"><span class="sp"></span><button class="ghost" data-act="delmeet" data-id="${esc(m.id)}">Delete meet</button></div></section>`}).join('');
+}
+function vSwimmers(){
+ return S.sw.map(s=>`<div class="card"><h2 style="font-size:28px">${esc(s.name)}</h2><p class="mute">${s.sex==='M'?'Boy':'Girl'} · ${s.dob?'Born '+esc(dlabel(s.dob,{month:'long',day:'numeric',year:'numeric'}))+' · age '+ageOn(s.dob,todayStr()):'No birthday yet'}</p><button class="ghost" data-act="editsw" data-id="${esc(s.id)}">Edit</button></div>`).join('')+`<button class="pri" data-act="addsw">Add swimmer</button>`;
+}
+let stdSel={k:'ct',g:'13-14',sx:'F'};
+function vStandards(){
+ const k=stdSel.k,st=STD[k];if(!st.groups.includes(stdSel.g))stdSel.g=st.groups[0];
+ const sxs=['F','M'].filter(x=>st.t[stdSel.g]?.[x]);if(!sxs.includes(stdSel.sx))stdSel.sx=sxs[0];
+ const opt=(arr,v,id,lab)=>`<label class="small mute" for="${id}">${lab}</label><select id="${id}">${arr.map(a=>`<option value="${a[0]}"${a[0]===v?' selected':''}>${a[1]}</option>`).join('')}</select>`;
+ const rows=K.map(e=>{const c=cutOf(k,stdSel.g,stdSel.sx,e);if(!c)return '';return `<div class="grid row" style="grid-template-columns:minmax(0,1fr) auto" data-cut="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${esc(c.t)}${c.unv?' <span class="flag">*</span>':''}${c.ov?' <span class="small mute">edited</span>':''}</div></div>`}).join('');
+ return `<div class="card"><div class="kpis" style="margin:0">${opt([['ct','CT Age Group'],['isca','ISCA Elite Showcase']],k,'sk','Standard')}<div>${opt(st.groups.map(g=>[g,k==='ct'?g:'Age '+g]),stdSel.g,'sg','Age group')}</div></div>${opt(sxs.map(x=>[x,x==='F'?'Girls':'Boys']),stdSel.sx,'ss','Gender')}</div>
+ <h2 style="font-size:28px">${esc(st.name)}</h2><p class="mute">${esc(st.season)}</p>
+ <p><b>Age counted on:</b> ${dlabel(ageDate(k),{month:'long',day:'numeric',year:'numeric'})} <button class="ghost" data-act="agedate">Change</button></p>
+ <p class="small">${esc(st.ageNote)}</p><p class="small"><a href="${st.src}" target="_blank" rel="noopener">Official time standards (PDF)</a></p>
+ ${rows}<p class="small mute">Tap a cut to correct it. <span class="flag">*</span> = layout on the source sheet was unclear; check it.</p>`;
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+ if(!S.mode){$('#app').innerHTML='<p class="mute">Loading…</p>';return}
+ const f={cuts:vCuts,meets:vMeets,swimmers:vSwimmers,standards:vStandards}[S.tab];
+ const keep=S.tab==='meets'?{d:$('#em_d')?.value,t:$('#em_t')?.value,open:$('details.card')?.open}:null;
+ $('#app').innerHTML=f();
+ if(keep){if(keep.d)$('#em_d').value=keep.d;if(keep.t)$('#em_t').value=keep.t;if(keep.open)$('details.card').open=true;if(S.draft)showDraft()}
+}
+
+/* actions */
+function editSwimmer(id){
+ const s=S.sw.find(x=>x.id===id)||{id:uid(),name:'',sex:'F',dob:'',times:{}};
+ openSheet(id?'Edit swimmer':'Add swimmer',[{id:'name',label:'Name',value:s.name},{id:'sex',label:'Competes as',type:'select',value:s.sex,options:[['F','Girl'],['M','Boy']]},{id:'dob',label:'Birthday',type:'date',value:s.dob}],
+  v=>{if(!v.name.trim())return 'Enter a name';put('swimmers',{...s,name:v.name.trim(),sex:v.sex,dob:v.dob});S.sel=s.id},
+  id?()=>del('swimmers',id):null);
+}
+function editTime(e){
+ const s=S.sw.find(x=>x.id===S.sel);const t=s.times?.[e]||{};
+ const fields=[{id:'t',label:'Best time (yards)',value:t.t,ph:'1:05.32',im:'decimal',help:'Minutes:seconds.hundredths, or seconds for 50s.'},{id:'d',label:'Date swum',type:'date',value:t.d,help:'ISCA only counts times from Jan 1, 2025 to Mar 21, 2027.'}];
+ if(!e)fields.unshift({id:'e',label:'Event',type:'select',value:'FR50',options:EV});
+ openSheet(e?`${s.name} · ${EVN[e]}`:`${s.name} · new time`,fields,v=>{const ev=e||v.e;const x=ps(v.t);if(x==null)return 'Enter a time like 1:05.32 or 29.84';const times={...(s.times||{}),[ev]:{t:fmt(x),d:v.d||''}};put('swimmers',{...s,times})},
+  e&&t.t?()=>{const times={...s.times};delete times[e];put('swimmers',{...s,times})}:null);
+}
+function editCut(e){
+ const key=`${stdSel.k}|${stdSel.g}|${stdSel.sx}|${e}`,c=cutOf(stdSel.k,stdSel.g,stdSel.sx,e);
+ openSheet(`${STD[stdSel.k].short} ${stdSel.g} ${stdSel.sx==='F'?'girls':'boys'} · ${EVN[e]}`,[{id:'t',label:'Cut time',value:c.t,im:'decimal'}],
+  v=>{const x=ps(v.t);if(x==null)return 'Enter a time like 1:05.32';const ov={...S.ov,cuts:{...(S.ov.cuts||{}),[key]:fmt(x)}};putOv(ov)},
+  c.ov?()=>{const cuts={...S.ov.cuts};delete cuts[key];putOv({...S.ov,cuts})}:null);
+}
+async function parseEmail(){
+ const txt=$('#em_t').value.trim(),d=$('#em_d').value,err=$('#em_err');err.textContent='';
+ if(!d){err.textContent='Pick the first day of the meet.';return}if(txt.length<40){err.textContent='Paste the email first.';return}
+ if(!S.ai){err.textContent='The email reader is off. Add a Claude API key in the add-on\'s Configuration tab in Home Assistant, then restart the add-on.';return}
+ err.textContent='Reading the email…';
+ try{const r=await api('parse-email','POST',{text:txt,firstDay:d});if(!r||!Array.isArray(r.days))throw new Error('Could not find a schedule in that email.');S.draft={...r,id:uid()};err.textContent='';showDraft()}
+ catch(x){err.textContent=x?.message||'Something went wrong reading the email.'}
+}
+function showDraft(){
+ const m=S.draft,el=$('#em_prev');if(!el||!m)return;
+ el.innerHTML=`<h3 style="font-size:24px;margin-top:10px">${esc(m.name||'Meet')}</h3><p class="mute small">${esc(m.venue||'')} ${esc(m.address||'')}</p>`+
+ (m.days||[]).map(d=>`<p><b>${esc(dlabel(d.date))}</b><br>${(d.sessions||[]).map(x=>`${esc(x.label)}: WU ${t12(x.warmup)} · start ${t12(x.start)} · ~${t12(x.end)}`).join('<br>')}</p>`).join('')+
+ `<div class="acts"><button class="pri" data-act="savedraft">Save meet</button><button class="ghost" data-act="dropdraft">Discard</button></div>`;
+}
+
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button,[data-time],[data-cut]');if(!t)return;
+ if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
+ if(t.dataset.sel){S.sel=t.dataset.sel;try{localStorage.setItem('swimcuts.sel',S.sel)}catch(e){}render();return}
+ if(t.dataset.time){editTime(t.dataset.time);return}
+ if(t.dataset.cut){editCut(t.dataset.cut);return}
+ const a=t.dataset.act;
+ if(a==='addsw')editSwimmer(null);
+ else if(a==='editsw')editSwimmer(t.dataset.id);
+ else if(a==='addtime')editTime(null);
+ else if(a==='parse')parseEmail();
+ else if(a==='savedraft'){const m=S.draft;S.draft=null;$('#em_t').value='';put('meets',m)}
+ else if(a==='dropdraft'){S.draft=null;$('#em_prev').innerHTML=''}
+ else if(a==='delmeet'){openSheet('Delete this meet?',[],()=>{del('meets',t.dataset.id)},null);$('#sfields').innerHTML='<p>The meet schedule will be removed. Swimmers and times stay.</p>'}
+ else if(a==='agedate'){const k=stdSel.k;openSheet(`${STD[k].short}: age counted on`,[{id:'d',label:'Date',type:'date',value:ageDate(k)}],v=>{if(!v.d)return 'Pick a date';putOv({...S.ov,ageDate:{...(S.ov.ageDate||{}),[k]:v.d}})},null)}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('[data-time],[data-cut]'))ev.target.click();if(ev.key==='Escape')closeSheet()});
+document.addEventListener('change',ev=>{const id=ev.target.id;if(id==='sk'){stdSel.k=ev.target.value;render()}else if(id==='sg'){stdSel.g=ev.target.value;render()}else if(id==='ss'){stdSel.sx=ev.target.value;render()}});
+$('#scancel').addEventListener('click',closeSheet);
+$('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet()});
+$('#sdel').addEventListener('click',async()=>{try{await sheetDel?.();closeSheet()}catch(e){$('#serr').textContent='Could not delete. Try again.'}});
+$('#sf').addEventListener('submit',async ev=>{ev.preventDefault();const v={};document.querySelectorAll('#sfields [id^=f_]').forEach(i=>v[i.id.slice(2)]=i.value);try{const e=await sheetSave?.(v);if(e){$('#serr').textContent=e;return}closeSheet()}catch(e){$('#serr').textContent='Could not save. Try again.'}});
+
+/* start: load from the Pi, then re-check every 30 s and whenever the app comes back to the front */
+try{S.sel=localStorage.getItem('swimcuts.sel')}catch(e){}
+(async()=>{try{apply(await api('state'));render()}catch(e){$('#app').innerHTML='<p class="err">Could not reach the Swim Meet Cuts server on the Pi.</p>'}})();
+setInterval(()=>{if(!document.hidden)refresh()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+}
+</script>
+</body>
+</html>

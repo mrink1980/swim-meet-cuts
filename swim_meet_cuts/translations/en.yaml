@@ -1,0 +1,9 @@
+configuration:
+  anthropic_api_key:
+    name: Claude API key
+    description: Optional. Turns on "Add a meet from a coach's email". Create one at platform.claude.com. Leave empty to keep the email reader off.
+  model:
+    name: Claude model
+    description: Model used to read coach emails. claude-haiku-5-5 is the cheapest and is enough for this; claude-sonnet-5-5 is stronger.
+network:
+  8099/tcp: Phone app port (use over Tailscale)
