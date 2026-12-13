@@ -69,6 +69,7 @@ main{max-width:900px;margin:0 auto;padding:16px 16px 80px}
 .cut b{display:block;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:17px}
 .made{background:var(--pool);color:#fff}.close{border-color:var(--aqua)}.far{color:var(--mute)}
 .na{color:var(--mute);font-size:13px}
+.rank{display:inline-block;margin-top:3px;background:var(--rope);color:#fff;border-radius:6px;padding:0 6px;font:600 13px/1.5 Barlow,system-ui,sans-serif}
 .ago{display:block;font:13px/1.3 Barlow,system-ui,sans-serif;color:var(--mute)}
 .bar{display:block;height:7px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aqua);border-radius:4px}
 .flag{color:var(--rope);font-weight:700}
@@ -191,7 +192,7 @@ function vCuts(){
   if(gap>0)near.push({k,e,gap,pct:gap/ct});
   const pr=gap>0?Math.max(0,1-gap/ct/.1):0;
   return `<div class="cut ${gap/ct<=.03?'close':'far'}"><b>${esc(c.t)}${mk}</b>${out?'date outside window':'+'+fmt(gap)}${gap>0?`<span class="bar" role="img" aria-label="${Math.round(pr*100)}% of the way"><i style="width:${(pr*100).toFixed(0)}%"></i></span>`:''}</div>`};
- const rows=evs.map(e=>{const t=s.times?.[e];const b=ps(t?.t);return `<div class="grid row" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${b!=null?esc(fmt(b))+swam(t?.d):'<span class="na">add</span>'}</div>${cell('ct',e,b,t?.d)}${cell('isca',e,b,t?.d)}</div>`}).join('');
+ const rows=evs.map(e=>{const t=s.times?.[e];const b=ps(t?.t);return `<div class="grid row" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}${rankLine(s,e)}</div><div class="best">${b!=null?esc(fmt(b))+swam(t?.d):'<span class="na">add</span>'}</div>${cell('ct',e,b,t?.d)}${cell('isca',e,b,t?.d)}</div>`}).join('');
  near.sort((a,b)=>a.pct-b.pct);
  h+=`<h2 style="font-size:34px">${esc(s.name)}</h2><p class="mute">Age ${L.ct.a} for CT AG (${dlabel(ageDate('ct'),{month:'short',day:'numeric',year:'numeric'})}) · age ${L.isca.a} for ISCA (${dlabel(ageDate('isca'),{month:'short',day:'numeric',year:'numeric'})})</p>
  ${fastBar(s)}
@@ -237,7 +238,22 @@ const ago=iso=>{if(!iso)return '';const m=Math.round((Date.now()-new Date(iso))/
 function fastBar(s){
  const msg=S.fastMsg?.id===s.id?`<p class="small ${S.fastMsg.err?'err':''}">${esc(S.fastMsg.text)}</p>`:'';
  if(!s.fastId)return `<div class="acts"><button class="ghost" data-act="fastlink" data-id="${esc(s.id)}">Link to CT Swimming times</button></div>${msg}`;
- return `<div class="acts" style="align-items:center"><button class="pri" data-act="fastsync" data-id="${esc(s.id)}"${S.fastBusy?' disabled':''}>${S.fastBusy?'Updating…':'Update from CT Swimming'}</button><span class="small mute">${s.fastSyncedAt?'Last updated '+ago(s.fastSyncedAt):'Not updated yet'}</span></div>${msg}`;
+ const rk=s.rank?`<p class="small mute">State rank: CT ${esc(s.rank.group)} ${s.sex==='M'?'boys':'girls'}, this season (since ${dlabel(s.rank.since,{month:'short',day:'numeric'})}), as of ${dlabel(s.rank.asOf,{month:'short',day:'numeric'})}. CT Swimming lists the top 50 only.</p>`:'';
+ return `<div class="acts" style="align-items:center"><button class="pri" data-act="fastsync" data-id="${esc(s.id)}"${S.fastBusy?' disabled':''}>${S.fastBusy?'Updating…':'Update from CT Swimming'}</button><button class="ghost" data-act="staterank" data-id="${esc(s.id)}"${S.rankBusy?' disabled':''}>${S.rankBusy?'Checking ranks…':'State rank'}</button><span class="small mute">${s.fastSyncedAt?'Times updated '+ago(s.fastSyncedAt):'Not updated yet'}</span></div>${msg}${rk}`;
+}
+function rankLine(s,e){
+ const r=s.rank?.ev?.[e];if(!r||r.err)return '';
+ if(r.rank)return `<span class="rank">#${r.rank}${r.tie?' (tie)':''} in CT</span>`;
+ if(!r.of)return `<span class="ago">no CT ranking yet</span>`;
+ const g=r.seasonBest?ps(r.seasonBest)-ps(r.cutoff):null;
+ return `<span class="ago">top-${r.of} cut ${esc(r.cutoff)}${g>0?' · +'+fmt(g):''}</span>`;
+}
+async function stateRank(id){
+ if(S.rankBusy)return;S.rankBusy=true;S.fastMsg={id,text:'Checking CT rankings for each event… this takes about 15 seconds.'};render();
+ try{apply(await api(`state-rank/${encodeURIComponent(id)}?force=1`,'POST'));const s=S.sw.find(x=>x.id===id);const n=Object.values(s?.rank?.ev||{}).filter(r=>r.rank).length;
+  S.fastMsg={id,text:n?`Ranked in the CT top 50 in ${n} event${n>1?'s':''}.`:'Not in the CT top 50 in any event yet; each event shows the 50th-place time to chase.'}}
+ catch(e){S.fastMsg={id,err:1,text:e.message}}
+ S.rankBusy=false;render();
 }
 async function fastLink(id){
  const s=S.sw.find(x=>x.id===id);if(!s)return;
@@ -325,6 +341,7 @@ document.addEventListener('click',ev=>{
  else if(a==='addtime')editTime(null);
  else if(a==='fastlink')fastLink(t.dataset.id);
  else if(a==='fastsync')fastSync(t.dataset.id);
+ else if(a==='staterank')stateRank(t.dataset.id);
  else if(a==='parse')parseEmail();
  else if(a==='savedraft'){const m=S.draft;S.draft=null;$('#em_t').value='';put('meets',m)}
  else if(a==='dropdraft'){S.draft=null;$('#em_prev').innerHTML=''}

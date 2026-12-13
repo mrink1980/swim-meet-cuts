@@ -50,5 +50,6 @@ swim_meet_cuts/
 | PUT/DELETE | `api/meets/:id` | save or remove a meet |
 | GET | `api/fast-search?last=Name` | search CT Swimming FAST by last name |
 | POST | `api/fast-sync/:id` | pull the linked swimmer's best SCY times from FAST and merge them |
+| POST | `api/state-rank/:id` | CT top-50 rank per event this season (FAST Top Times) |
 | PUT | `api/overrides` | edited cut times and age-up dates |
 | POST | `api/parse-email` | `{text, firstDay}` → meet JSON (needs an API key) |

@@ -18,6 +18,15 @@ Each swimmer can be linked to their record in CT Swimming's FAST times database:
 
 Only short course yard times are used. A FAST time replaces yours when it is faster or when you have no time for that event. If you typed in a faster time yourself (for example from a meet CT Swimming hasn't loaded yet), yours is kept. The app contacts CT Swimming only when you tap the button.
 
+## State rank
+
+**State rank** (Cuts tab) checks CT Swimming's Top Times list for each event the swimmer has a time in: this season (since Sep 1), their current CT age group and gender.
+
+- In the top 50: a red badge such as **#12 in CT** (ties are marked).
+- Not in the top 50: the 50th-place time (**top-50 cut**) and, if their best this season is known, how far off it is.
+
+CT Swimming lists at most 50 swimmers per event, so a rank below 50 isn't available. The check takes about 15 seconds and runs only when you tap the button. Only the rank and the cut time are saved, not other swimmers' names.
+
 ## Opening it
 
 - **In Home Assistant**: use "Drop Zone" in the sidebar.

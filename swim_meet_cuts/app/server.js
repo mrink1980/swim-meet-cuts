@@ -165,6 +165,58 @@ async function fastSync(id) {
   return { added, faster, keptOwn };
 }
 
+// ---------- CT state ranking (FAST Top Times, max 50 deep) ----------
+const STROKE_NO = { FR: 1, BK: 2, BR: 3, FL: 4, IM: 5 };
+const fastGroup = a => a <= 8 ? '8/U' : a <= 10 ? '10/U' : a <= 12 ? '11-12' : a <= 14 ? '13-14' : a <= 16 ? '15-16' : a <= 18 ? '17-18' : null;
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const mdy = d => `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function ageOnDate(dob, d) {
+  const [y, m, dd] = dob.split('-').map(Number);
+  let a = d.getFullYear() - y; if (d.getMonth() + 1 < m || (d.getMonth() + 1 === m && d.getDate() < dd)) a--; return a;
+}
+async function topTimes(group, ev, gender, since, before) {
+  const dist = ev.slice(2), stroke = STROKE_NO[ev.slice(0, 2)];
+  const q = new URLSearchParams({ ageRange: group, Distance: dist, Course: 'Y', Stroke: String(stroke), Gender: gender, Since: mdy(since), Before: mdy(before), qLimit: '50' });
+  const r = await fastGet(FAST + 'TopTimes.aspx?' + q.toString().replace(/%2F/g, '/'));
+  if (r.status !== 200) throw new Error('Top times not available');
+  const h = (await r.text()).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '');
+  const rows = [];
+  for (const tr of h.split(/<\/tr>/i)) {
+    const c = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(x => strip(x[1]));
+    const rm = c.length >= 5 && c[0].match(/^(\d+)(-Tie)?$/i); // tied places print as "30-Tie"
+    if (rm) rows.push({ rank: +rm[1], tie: !!rm[2], x: secs(c[1]), name: c[4].toLowerCase() });
+  }
+  return rows;
+}
+async function stateRank(id, force) {
+  const s = db.swimmers[id];
+  if (!s) throw Object.assign(new Error('Swimmer not found'), { status: 404 });
+  if (!s.dob) throw Object.assign(new Error('Add a birthday first.'), { status: 400 });
+  const now = new Date(), today = ymd(now);
+  if (!force && s.rank?.asOf === today) return s.rank;
+  const age = ageOnDate(s.dob, now), group = fastGroup(age);
+  if (!group) throw Object.assign(new Error('No CT age group for this age.'), { status: 400 });
+  const since = new Date(now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1, 8, 1); // season starts Sep 1
+  const sinceIso = ymd(since), names = [s.fastName, s.name].filter(Boolean).map(n => n.toLowerCase());
+  const evs = Object.keys(s.times || {}).filter(e => STROKE_NO[e.slice(0, 2)]);
+  const out = {};
+  for (const ev of evs) {
+    let rows;
+    try { rows = await topTimes(group, ev, s.sex === 'M' ? 'M' : 'F', since, now); } catch { out[ev] = { err: 1 }; continue; }
+    const me = rows.find(r => names.includes(r.name));
+    const last = rows[rows.length - 1];
+    const mine = s.times[ev]; const seasonBest = mine?.d >= sinceIso ? secs(mine.t) : null;
+    const depth = last ? last.rank : 0;
+    out[ev] = me ? { rank: me.rank, tie: me.tie, of: depth }
+      : { rank: null, of: depth, cutoff: last ? fmtT(last.x) : null, seasonBest: seasonBest != null ? fmtT(seasonBest) : null };
+    await sleep(400); // be gentle with CT Swimming's server
+  }
+  s.rank = { asOf: today, group, since: sinceIso, ev: out };
+  save(db);
+  return s.rank;
+}
+
 // ---------- HTTP ----------
 const server = http.createServer(async (req, res) => {
   try {
@@ -197,6 +249,11 @@ const server = http.createServer(async (req, res) => {
       if (col === 'fast-sync' && id && req.method === 'POST') {
         if (!validId(id)) return send(res, 400, { error: 'Bad id' });
         try { const r = await fastSync(id); return send(res, 200, { ...state(), sync: r }); }
+        catch (e) { return send(res, e.status || 502, { error: e.status ? e.message : 'Could not reach CT Swimming. Try again in a minute.' }); }
+      }
+      if (col === 'state-rank' && id && req.method === 'POST') {
+        if (!validId(id)) return send(res, 400, { error: 'Bad id' });
+        try { await stateRank(id, url.searchParams.get('force') === '1'); return send(res, 200, state()); }
         catch (e) { return send(res, e.status || 502, { error: e.status ? e.message : 'Could not reach CT Swimming. Try again in a minute.' }); }
       }
       if (col === 'overrides' && req.method === 'PUT') {
