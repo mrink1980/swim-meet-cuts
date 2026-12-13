@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts Swim Meet Cuts. Reads the app options and (optionally) joins Tailscale
+# Starts Drop Zone. Reads the app options and (optionally) joins Tailscale
 # so phones get their own HTTPS address, the same way Doodoo List does.
 set -euo pipefail
 
@@ -29,7 +29,7 @@ start_tailscale() {
     fi
     $ts serve --bg --https=443 "http://127.0.0.1:$PORT" 2>&1 | sed -u 's/^/[tailscale] /' || true
     name="$($ts status --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.parse(s).Self.DNSName.replace(/\.\$/,'')))")"
-    echo "[swimcuts] Swim Meet Cuts is ready at https://$name  (open this on your phone)"
+    echo "[swimcuts] Drop Zone is ready at https://$name  (open this on your phone)"
   ) &
 }
 

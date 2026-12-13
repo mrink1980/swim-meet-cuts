@@ -1,7 +1,7 @@
 configuration:
   tailscale:
     name: Tailscale
-    description: Gives Swim Meet Cuts its own device on your tailnet with an HTTPS address, like Doodoo List. Needed for phones away from home.
+    description: Gives Drop Zone its own device on your tailnet with an HTTPS address, like Doodoo List. Needed for phones away from home.
   tailscale_hostname:
     name: Tailscale device name
     description: The app will be at https://<name>.<your-tailnet>.ts.net. Default swimcuts.

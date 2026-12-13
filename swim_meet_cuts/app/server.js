@@ -1,4 +1,4 @@
-// Swim Meet Cuts — Home Assistant add-on server.
+// Drop Zone (formerly Swim Meet Cuts) — Home Assistant app server.
 // Serves the phone app, stores swimmers/times/meets in /data, and (if an API key
 // is configured) asks Claude to turn a coach's email into a meet schedule.
 // No npm dependencies: Node 18+ only.
@@ -97,7 +97,7 @@ async function parseEmail(text, firstDay) {
 // ---------- CT Swimming FAST times database ----------
 // Looked up only when someone taps a button in the app (personal use, no polling).
 const FAST = 'https://fast.ctswim.org/CTNet/';
-const FAST_UA = 'SwimMeetCuts/1.2 (personal family app; Home Assistant)';
+const FAST_UA = 'DropZone/1.3 (personal family app; Home Assistant)';
 const unent = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
 const strip = s => unent(s.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
@@ -226,4 +226,4 @@ const server = http.createServer(async (req, res) => {
     send(res, 500, { error: e.message || 'Server error' });
   }
 });
-server.listen(PORT, () => console.log(`Swim Meet Cuts on port ${PORT} — email reader ${API_KEY ? 'ON (' + MODEL + ')' : 'OFF (no API key)'}`));
+server.listen(PORT, () => console.log(`Drop Zone on port ${PORT} — email reader ${API_KEY ? 'ON (' + MODEL + ')' : 'OFF (no API key)'}`));

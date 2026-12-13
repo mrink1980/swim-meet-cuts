@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Swim Cuts">
+<meta name="apple-mobile-web-app-title" content="Drop Zone">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Swim meet cuts</title>
+<title>Drop Zone</title>
 <meta name="claude:search" content="A phone app for swim parents that compares each swimmer's best short course yard times with championship qualifying cuts and shows how far off each cut is. It also keeps meet timetables with warm-up, start and arrival times, built from a coach's email. Pool-blue lane-line look, like a swim meet scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ nav button{background:transparent;color:#cfe6f7;border-radius:10px 10px 0 0;flex
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="in">
-<h1>Swim meet cuts</h1>
+<h1>Drop Zone</h1>
 <p>Best times against CT Age Group and ISCA standards, plus meet timetables.</p>
 <nav role="tablist">
 <button role="tab" data-tab="cuts" aria-selected="true">Cuts</button>
@@ -158,7 +158,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const api=async(path,method='GET',body)=>{const r=await fetch('api/'+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j};
 const sortSw=a=>a.sort((x,y)=>(x.order??0)-(y.order??0)||x.name.localeCompare(y.name));
 const apply=d=>{S.sw=sortSw(d.swimmers||[]);S.meets=d.meets||[];S.ov=d.overrides||{};S.ai=!!d.ai;S.mode='server'};
-const refresh=async()=>{try{apply(await api('state'));if(!$('#sheet').hidden||document.activeElement?.matches('textarea,input,select'))return;render()}catch(e){if(!S.mode)$('#app').innerHTML='<p class="err">Could not reach the Swim Meet Cuts server on the Pi. Pull to refresh or try again shortly.</p>'}};
+const refresh=async()=>{try{apply(await api('state'));if(!$('#sheet').hidden||document.activeElement?.matches('textarea,input,select'))return;render()}catch(e){if(!S.mode)$('#app').innerHTML='<p class="err">Could not reach the Drop Zone server on the Pi. Pull to refresh or try again shortly.</p>'}};
 const put=async(col,obj)=>{apply(await api(`${col}/${encodeURIComponent(obj.id)}`,'PUT',obj));render()};
 const del=async(col,id)=>{apply(await api(`${col}/${encodeURIComponent(id)}`,'DELETE'));render()};
 const putOv=async ov=>{apply(await api('overrides','PUT',ov));render()};
@@ -340,7 +340,7 @@ $('#sf').addEventListener('submit',async ev=>{ev.preventDefault();const v={};doc
 
 /* start: load from the Pi, then re-check every 30 s and whenever the app comes back to the front */
 try{S.sel=localStorage.getItem('swimcuts.sel')}catch(e){}
-(async()=>{try{apply(await api('state'));render()}catch(e){$('#app').innerHTML='<p class="err">Could not reach the Swim Meet Cuts server on the Pi.</p>'}})();
+(async()=>{try{apply(await api('state'));render()}catch(e){$('#app').innerHTML='<p class="err">Could not reach the Drop Zone server on the Pi.</p>'}})();
 setInterval(()=>{if(!document.hidden)refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 }

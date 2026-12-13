@@ -1,4 +1,6 @@
-# Swim Meet Cuts (Home Assistant add-on)
+# Drop Zone (Home Assistant app)
+
+Formerly "Swim Meet Cuts". The app's internal slug stays `swim_meet_cuts` so existing installs keep their data.
 
 Compares swimmers' best times with CT Age Group and ISCA cuts, and keeps meet timetables from coach emails. It runs on the Home Assistant Pi and is reached over Tailscale.
 
@@ -6,14 +8,14 @@ Compares swimmers' best times with CT Age Group and ISCA cuts, and keeps meet ti
 
 1. Copy the `swim_meet_cuts` folder into the Pi's `/addons` folder, for example with the Samba share or the "Advanced SSH & Web Terminal" add-on. You should end up with `/addons/swim_meet_cuts/config.yaml`.
 2. In Home Assistant, go to **Settings → Add-ons → Add-on Store**, then **⋮ → Check for updates**.
-3. **Swim Meet Cuts** appears under **Local add-ons**. Open it and click **Install**. The first build takes a few minutes on a Pi 4.
+3. **Drop Zone** appears under **Local add-ons**. Open it and click **Install**. The first build takes a few minutes on a Pi 4.
 4. Optionally, paste your Claude API key in the **Configuration** tab.
 5. Click **Start**, and turn on **Show in sidebar**.
 
 ## Install, option B: from a GitHub repo
 
 1. This repo is already set up: `repository.yaml` and `swim_meet_cuts/config.yaml` point at it.
-2. In Home Assistant, go to **Add-on Store → ⋮ → Repositories**, add the repo URL, then install **Swim Meet Cuts**.
+2. In Home Assistant, go to **Add-on Store → ⋮ → Repositories**, add the repo URL, then install **Drop Zone**.
 3. To update, bump `version` in `config.yaml` and push. Home Assistant offers the update.
 
 ## Run locally for development

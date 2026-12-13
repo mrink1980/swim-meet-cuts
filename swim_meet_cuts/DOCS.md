@@ -1,4 +1,4 @@
-# Swim Meet Cuts
+# Drop Zone
 
 A phone app for swim parents:
 
@@ -20,14 +20,14 @@ Only short course yard times are used. A FAST time replaces yours when it is fas
 
 ## Opening it
 
-- **In Home Assistant**: use "Swim Cuts" in the sidebar.
+- **In Home Assistant**: use "Drop Zone" in the sidebar.
 - **On your phone, anywhere**: with the `tailscale` option on (the default), the app gets its own Tailscale device and HTTPS address, `https://swimcuts.<your-tailnet>.ts.net`. Open it in Safari or Chrome, then choose **Add to Home Screen** (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen). It opens full-screen with its own icon.
 
 ### First start with Tailscale
 
 1. Your tailnet needs **MagicDNS** and **HTTPS Certificates** turned on (Tailscale admin console → DNS). If Doodoo List already works over Tailscale, they are on.
 2. Start the app and open its **Log** tab. Tap the `To authenticate, visit:` link and approve the device.
-3. The log then shows `Swim Meet Cuts is ready at https://swimcuts.<tailnet>.ts.net`. Open that address on any phone that has the Tailscale app.
+3. The log then shows `Drop Zone is ready at https://swimcuts.<tailnet>.ts.net`. Open that address on any phone that has the Tailscale app.
 
 This is a separate Tailscale device from Doodoo List and from the Tailscale app for Home Assistant, so neither is affected.
 
