@@ -136,7 +136,7 @@ const STD={
    '11':{M:mk(kI,['30.09','1:02.49','2:16.89','5:50.59','12:17.59','','34.89','1:12.09','2:34.09','39.49','1:21.19','2:55.99','33.69','1:11.89','2:37.49','1:12.09','2:36.49','5:15.49'])},
    '12':{M:mk(kI,['28.09','58.79','2:08.19','5:29.99','11:34.19','','32.69','1:05.99','2:21.99','36.69','1:14.89','2:41.39','31.19','1:05.89','2:25.19','1:06.99','2:25.59','4:56.49'])}}}
 };
-const UNV=new Set(['ct|10U|F|FR200','ct|10U|M|FR200','ct|11-12|F|FR200','ct|11-12|M|FR200','ct|11-12|F|IM100','ct|11-12|M|IM100','ct|10U|F|FL100','ct|10U|M|FL100','isca|11|M|IM100','isca|12|M|IM100']);
+const UNV=new Set(['isca|11|M|IM100','isca|12|M|IM100']);
 
 const S={mode:null,db:null,sw:[],meets:[],ov:{},sel:null,tab:'cuts',ready:{sw:false,m:false},draft:null};
 const $=s=>document.querySelector(s);
@@ -262,12 +262,12 @@ function vStandards(){
  const k=stdSel.k,st=STD[k];if(!st.groups.includes(stdSel.g))stdSel.g=st.groups[0];
  const sxs=['F','M'].filter(x=>st.t[stdSel.g]?.[x]);if(!sxs.includes(stdSel.sx))stdSel.sx=sxs[0];
  const opt=(arr,v,id,lab)=>`<label class="small mute" for="${id}">${lab}</label><select id="${id}">${arr.map(a=>`<option value="${a[0]}"${a[0]===v?' selected':''}>${a[1]}</option>`).join('')}</select>`;
- const rows=K.map(e=>{const c=cutOf(k,stdSel.g,stdSel.sx,e);if(!c)return '';return `<div class="grid row" style="grid-template-columns:minmax(0,1fr) auto" data-cut="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${esc(c.t)}${c.unv?' <span class="flag">*</span>':''}${c.ov?' <span class="small mute">edited</span>':''}</div></div>`}).join('');
+ const rows=K.map(e=>{const c=cutOf(k,stdSel.g,stdSel.sx,e);return `<div class="grid row" style="grid-template-columns:minmax(0,1fr) auto" data-cut="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${c?esc(c.t)+(c.unv?' <span class="flag">*</span>':'')+(c.ov?' <span class="small mute">'+(STD[k].t[stdSel.g]?.[stdSel.sx]?.[e]?'edited':'added')+'</span>':''):'<span class="na">no cut · add</span>'}</div></div>`}).join('');
  return `<div class="card"><div class="kpis" style="margin:0">${opt([['ct','CT Age Group'],['isca','ISCA Elite Showcase']],k,'sk','Standard')}<div>${opt(st.groups.map(g=>[g,k==='ct'?g:'Age '+g]),stdSel.g,'sg','Age group')}</div></div>${opt(sxs.map(x=>[x,x==='F'?'Girls':'Boys']),stdSel.sx,'ss','Gender')}</div>
  <h2 style="font-size:28px">${esc(st.name)}</h2><p class="mute">${esc(st.season)}</p>
  <p><b>Age counted on:</b> ${dlabel(ageDate(k),{month:'long',day:'numeric',year:'numeric'})} <button class="ghost" data-act="agedate">Change</button></p>
  <p class="small">${esc(st.ageNote)}</p><p class="small"><a href="${st.src}" target="_blank" rel="noopener">Official time standards (PDF)</a></p>
- ${rows}<p class="small mute">Tap a cut to correct it. <span class="flag">*</span> = layout on the source sheet was unclear; check it.</p>`;
+ ${rows}<p class="small mute">Tap a cut to correct it, or tap "no cut · add" to enter one the sheet doesn't list. <span class="flag">*</span> = layout on the source sheet was unclear; check it.</p>`;
 }
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
@@ -294,9 +294,9 @@ function editTime(e){
 }
 function editCut(e){
  const key=`${stdSel.k}|${stdSel.g}|${stdSel.sx}|${e}`,c=cutOf(stdSel.k,stdSel.g,stdSel.sx,e);
- openSheet(`${STD[stdSel.k].short} ${stdSel.g} ${stdSel.sx==='F'?'girls':'boys'} · ${EVN[e]}`,[{id:'t',label:'Cut time',value:c.t,im:'decimal'}],
+ openSheet(`${STD[stdSel.k].short} ${stdSel.g} ${stdSel.sx==='F'?'girls':'boys'} · ${EVN[e]}`,[{id:'t',label:c?'Cut time':'Add a cut time',value:c?.t||'',ph:'1:05.99',im:'decimal',help:c?'':'This event has no cut on the official sheet. A cut you add here shows on the Cuts tab like any other.'}],
   v=>{const x=ps(v.t);if(x==null)return 'Enter a time like 1:05.32';const ov={...S.ov,cuts:{...(S.ov.cuts||{}),[key]:fmt(x)}};putOv(ov)},
-  c.ov?()=>{const cuts={...S.ov.cuts};delete cuts[key];putOv({...S.ov,cuts})}:null);
+  c?.ov?()=>{const cuts={...S.ov.cuts};delete cuts[key];putOv({...S.ov,cuts})}:null);
 }
 async function parseEmail(){
  const txt=$('#em_t').value.trim(),d=$('#em_d').value,err=$('#em_err');err.textContent='';

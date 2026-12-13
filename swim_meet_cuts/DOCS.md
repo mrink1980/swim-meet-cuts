@@ -47,7 +47,8 @@ The key stays on the Pi. The app's web page never sees it; only the add-on's ser
 
 ## Notes on the cut tables
 
-- The cut times were read automatically from the official PDFs. Cuts marked with a red `*` had unclear layout on the source sheet, so check them. The Standards tab links each official PDF.
+- The CT cuts have been checked against the official PDF. The ISCA cuts were read automatically; the two marked with a red `*` (boys 100 IM) had unclear layout on the source sheet, so check them. The Standards tab links each official PDF.
+- If a sheet has no cut for an event (for example, CT has no 100 IM for 13–14), the Standards tab shows "no cut · add". Tap it to enter your own cut, and tap again to change or delete it.
 - ISCA standards are loaded only for girls 13–14 and boys 11–12.
 - CT has not posted the 2027 SC Age Group Championship dates yet. The age-up date is set to March 11, 2027 as a placeholder; change it on the Standards tab.
 
