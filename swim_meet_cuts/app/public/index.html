@@ -69,6 +69,7 @@ main{max-width:900px;margin:0 auto;padding:16px 16px 80px}
 .cut b{display:block;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:17px}
 .made{background:var(--pool);color:#fff}.close{border-color:var(--aqua)}.far{color:var(--mute)}
 .na{color:var(--mute);font-size:13px}
+.ago{display:block;font:13px/1.3 Barlow,system-ui,sans-serif;color:var(--mute)}
 .bar{display:block;height:7px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aqua);border-radius:4px}
 .flag{color:var(--rope);font-weight:700}
 .empty{text-align:center;padding:32px 16px}
@@ -150,6 +151,7 @@ const t12=h=>{if(!h)return '—';let[a,b]=h.split(':').map(Number);const ap=a>=1
 const minus=(h,n)=>{if(!h)return null;let[a,b]=h.split(':').map(Number);let t=a*60+b-n;return `${pad(Math.floor(t/60))}:${pad(t%60)}`};
 const ageDate=k=>S.ov.ageDate?.[k]||STD[k].ageDate;
 const cutOf=(k,g,sex,ev)=>{const o=S.ov.cuts?.[`${k}|${g}|${sex}|${ev}`];if(o)return {t:o,ov:true};const t=STD[k].t[g]?.[sex]?.[ev];return t?{t,unv:UNV.has(`${k}|${g}|${sex}|${ev}`)}:null};
+const swam=d=>{if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return '';const[y,m,dd]=d.split('-').map(Number),t=new Date(),n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,dd))/864e5);return `<span class="ago">${n<=0?'swam today':n===1?'swam yesterday':`swam ${n} days ago`}</span>`};
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* storage: the add-on's server on the Pi */
@@ -189,7 +191,7 @@ function vCuts(){
   if(gap>0)near.push({k,e,gap,pct:gap/ct});
   const pr=gap>0?Math.max(0,1-gap/ct/.1):0;
   return `<div class="cut ${gap/ct<=.03?'close':'far'}"><b>${esc(c.t)}${mk}</b>${out?'date outside window':'+'+fmt(gap)}${gap>0?`<span class="bar" role="img" aria-label="${Math.round(pr*100)}% of the way"><i style="width:${(pr*100).toFixed(0)}%"></i></span>`:''}</div>`};
- const rows=evs.map(e=>{const t=s.times?.[e];const b=ps(t?.t);return `<div class="grid row" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${b!=null?esc(fmt(b)):'<span class="na">add</span>'}</div>${cell('ct',e,b,t?.d)}${cell('isca',e,b,t?.d)}</div>`}).join('');
+ const rows=evs.map(e=>{const t=s.times?.[e];const b=ps(t?.t);return `<div class="grid row" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${b!=null?esc(fmt(b))+swam(t?.d):'<span class="na">add</span>'}</div>${cell('ct',e,b,t?.d)}${cell('isca',e,b,t?.d)}</div>`}).join('');
  near.sort((a,b)=>a.pct-b.pct);
  h+=`<h2 style="font-size:34px">${esc(s.name)}</h2><p class="mute">Age ${L.ct.a} for CT AG (${dlabel(ageDate('ct'),{month:'short',day:'numeric',year:'numeric'})}) · age ${L.isca.a} for ISCA (${dlabel(ageDate('isca'),{month:'short',day:'numeric',year:'numeric'})})</p>
  ${fastBar(s)}
