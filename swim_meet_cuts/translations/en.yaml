@@ -1,4 +1,13 @@
 configuration:
+  tailscale:
+    name: Tailscale
+    description: Gives Swim Meet Cuts its own device on your tailnet with an HTTPS address, like Doodoo List. Needed for phones away from home.
+  tailscale_hostname:
+    name: Tailscale device name
+    description: The app will be at https://<name>.<your-tailnet>.ts.net. Default swimcuts.
+  tailscale_authkey:
+    name: Tailscale auth key
+    description: Optional. Leave empty and use the login link in the Log tab instead.
   anthropic_api_key:
     name: Claude API key
     description: Optional. Turns on "Add a meet from a coach's email". Create one at platform.claude.com. Leave empty to keep the email reader off.
@@ -6,4 +15,4 @@ configuration:
     name: Claude model
     description: Model used to read coach emails. claude-haiku-5-5 is the cheapest and is enough for this; claude-sonnet-5-5 is stronger.
 network:
-  8099/tcp: Phone app port (use over Tailscale)
+  8099/tcp: App on your home network (optional)

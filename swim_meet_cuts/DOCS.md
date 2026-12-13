@@ -12,12 +12,23 @@ All data is stored on the Pi in `/data/swimcuts.json` and is included in Home As
 ## Opening it
 
 - **In Home Assistant**: use "Swim Cuts" in the sidebar.
-- **On your phone over Tailscale**: go to `http://<your-pi's-tailscale-name>:8099`, then choose **Add to Home Screen** (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen). It opens full-screen with its own icon.
+- **On your phone, anywhere**: with the `tailscale` option on (the default), the app gets its own Tailscale device and HTTPS address, `https://swimcuts.<your-tailnet>.ts.net`. Open it in Safari or Chrome, then choose **Add to Home Screen** (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen). It opens full-screen with its own icon.
+
+### First start with Tailscale
+
+1. Your tailnet needs **MagicDNS** and **HTTPS Certificates** turned on (Tailscale admin console → DNS). If Doodoo List already works over Tailscale, they are on.
+2. Start the app and open its **Log** tab. Tap the `To authenticate, visit:` link and approve the device.
+3. The log then shows `Swim Meet Cuts is ready at https://swimcuts.<tailnet>.ts.net`. Open that address on any phone that has the Tailscale app.
+
+This is a separate Tailscale device from Doodoo List and from the Tailscale app for Home Assistant, so neither is affected.
 
 ## Configuration
 
 | Option | What it does |
 |---|---|
+| `tailscale` | Gives the app its own device on your tailnet with an HTTPS address. |
+| `tailscale_hostname` | Device name. Default `swimcuts`. |
+| `tailscale_authkey` | Optional. Leave it empty and use the login link in the **Log** tab instead. |
 | `anthropic_api_key` | Optional. When set, the Meets tab can read a coach's email and turn it into a schedule. Create a key at platform.claude.com → API keys. API usage is billed separately from a Claude.ai subscription. |
 | `model` | Model used for emails. `claude-haiku-5-5` (default) costs well under a cent per email; `claude-sonnet-5-5` is stronger. |
 
@@ -33,4 +44,4 @@ The key stays on the Pi. The app's web page never sees it; only the add-on's ser
 
 ## Port
 
-The add-on listens on port 8099 for direct access. If that port is taken, change it in the add-on's Network section.
+Port 8099 also works on your home Wi-Fi at `http://<home-assistant-ip>:8099`. If that port is taken, change it in the app's Network section. Don't forward it to the internet; use Tailscale for access away from home.
