@@ -69,6 +69,7 @@ main{max-width:900px;margin:0 auto;padding:16px 16px 80px}
 .cut b{display:block;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:17px}
 .made{background:var(--pool);color:#fff}.close{border-color:var(--aqua)}.far{color:var(--mute)}
 .na{color:var(--mute);font-size:13px}
+.bar{display:block;height:7px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aqua);border-radius:4px}
 .flag{color:var(--rope);font-weight:700}
 .empty{text-align:center;padding:32px 16px}
 .targets li{margin:4px 0}
@@ -186,7 +187,8 @@ function vCuts(){
   const out=k==='isca'&&bd&&(bd<STD.isca.win[0]||bd>STD.isca.win[1]);
   const gap=b-ct;if(gap<=0&&!out){cnt[k][0]++;return `<div class="cut made"><b>${esc(c.t)}${mk}</b>✓ ${fmt(-gap)} under</div>`}
   if(gap>0)near.push({k,e,gap,pct:gap/ct});
-  return `<div class="cut ${gap/ct<=.03?'close':'far'}"><b>${esc(c.t)}${mk}</b>${out?'date outside window':'+'+fmt(gap)}</div>`};
+  const pr=gap>0?Math.max(0,1-gap/ct/.1):0;
+  return `<div class="cut ${gap/ct<=.03?'close':'far'}"><b>${esc(c.t)}${mk}</b>${out?'date outside window':'+'+fmt(gap)}${gap>0?`<span class="bar" role="img" aria-label="${Math.round(pr*100)}% of the way"><i style="width:${(pr*100).toFixed(0)}%"></i></span>`:''}</div>`};
  const rows=evs.map(e=>{const t=s.times?.[e];const b=ps(t?.t);return `<div class="grid row" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${b!=null?esc(fmt(b)):'<span class="na">add</span>'}</div>${cell('ct',e,b,t?.d)}${cell('isca',e,b,t?.d)}</div>`}).join('');
  near.sort((a,b)=>a.pct-b.pct);
  h+=`<h2 style="font-size:34px">${esc(s.name)}</h2><p class="mute">Age ${L.ct.a} for CT AG (${dlabel(ageDate('ct'),{month:'short',day:'numeric',year:'numeric'})}) · age ${L.isca.a} for ISCA (${dlabel(ageDate('isca'),{month:'short',day:'numeric',year:'numeric'})})</p>
@@ -194,7 +196,7 @@ function vCuts(){
  <div class="kpis"><div class="kpi"><div class="num">${cnt.ct[0]}<small style="font-size:22px"> / ${cnt.ct[1]}</small></div><span>CT AG cuts made · ${esc(L.ct.g||'no group')}</span></div><div class="kpi"><div class="num">${cnt.isca[0]}<small style="font-size:22px"> / ${cnt.isca[1]}</small></div><span>ISCA cuts made · age ${L.isca.a}</span></div></div>`;
  if(near.length)h+=`<div class="card"><h3 style="font-size:22px">Closest next cuts</h3><ol class="targets">${near.slice(0,3).map(n=>`<li><b>${EVN[n.e]}</b> ${STD[n.k].short}: ${fmt(n.gap)} to drop (${(n.pct*100).toFixed(1)}%)</li>`).join('')}</ol></div>`;
  h+=`<div class="grid ghead"><div>Event</div><div>Best</div><div>CT AG</div><div>ISCA</div></div>${rows}
- <p class="small mute">Tap an event to enter or change a best time (yards). Blue = cut made, outlined = within 3%. <span class="flag">*</span> = cut to double-check on the source sheet.</p>
+ <p class="small mute">Tap an event to enter or change a best time (yards). Blue = cut made, outlined = within 3%. The bar fills as a time closes in on the cut; empty means 10% or more away. <span class="flag">*</span> = cut to double-check on the source sheet.</p>
  <div class="acts"><button class="ghost" data-act="addtime">Add time for another event</button></div>`;
  return h;
 }
