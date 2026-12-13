@@ -151,7 +151,7 @@ const t12=h=>{if(!h)return '—';let[a,b]=h.split(':').map(Number);const ap=a>=1
 const minus=(h,n)=>{if(!h)return null;let[a,b]=h.split(':').map(Number);let t=a*60+b-n;return `${pad(Math.floor(t/60))}:${pad(t%60)}`};
 const ageDate=k=>S.ov.ageDate?.[k]||STD[k].ageDate;
 const cutOf=(k,g,sex,ev)=>{const o=S.ov.cuts?.[`${k}|${g}|${sex}|${ev}`];if(o)return {t:o,ov:true};const t=STD[k].t[g]?.[sex]?.[ev];return t?{t,unv:UNV.has(`${k}|${g}|${sex}|${ev}`)}:null};
-const swam=d=>{if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return '';const[y,m,dd]=d.split('-').map(Number),t=new Date(),n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,dd))/864e5);return `<span class="ago">${n<=0?'swam today':n===1?'swam yesterday':`swam ${n} days ago`}</span>`};
+const swam=d=>{if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return '';const[y,m,dd]=d.split('-').map(Number),t=new Date(),n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,m-1,dd))/864e5);return `<span class="ago">${n<=0?'today':n===1?'yesterday':`${n} days ago`}</span>`};
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* storage: the add-on's server on the Pi */
