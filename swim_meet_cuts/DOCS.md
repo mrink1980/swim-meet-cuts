@@ -18,6 +18,10 @@ Each swimmer can be linked to their record in CT Swimming's FAST times database:
 
 Only short course yard times are used. A FAST time replaces yours when it is faster or when you have no time for that event. If you typed in a faster time yourself (for example from a meet CT Swimming hasn't loaded yet), yours is kept. The app contacts CT Swimming only when you tap the button.
 
+## Team records
+
+The **Records** tab compares a swimmer's best times with the Soundview YMCA Stingrays short course team records (individual events, typed from the record board at the pool). It opens on the swimmer's current age group; tap 10 & U, 11-12, 13-14 or Senior to see the others. Only times and dates are stored, not record holders' names. When the board changes, update `REC` in `app/public/index.html`.
+
 ## State rank
 
 **State rank** (Cuts tab) checks CT Swimming's Top Times list for each event the swimmer has a time in: this season (since Sep 1), their current CT age group and gender.

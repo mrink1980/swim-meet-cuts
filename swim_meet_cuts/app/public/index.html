@@ -43,10 +43,11 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="in">
 <h1>Drop Zone</h1>
-<p>Best times against CT Age Group and ISCA standards, plus meet timetables.</p>
+<p>Best times against CT Age Group and ISCA cuts, team records, and meet timetables.</p>
 <nav role="tablist">
 <button role="tab" data-tab="cuts" aria-selected="true">Cuts</button>
 <button role="tab" data-tab="meets" aria-selected="false">Meets</button>
+<button role="tab" data-tab="records" aria-selected="false">Records</button>
 <button role="tab" data-tab="swimmers" aria-selected="false">Swimmers</button>
 <button role="tab" data-tab="standards" aria-selected="false">Standards</button>
 </nav></div></header>
@@ -285,10 +286,52 @@ function vStandards(){
  <p class="small">${esc(st.ageNote)}</p><p class="small"><a href="${st.src}" target="_blank" rel="noopener">Official time standards (PDF)</a></p>
  ${rows}<p class="small mute">Tap a cut to correct it, or tap "no cut · add" to enter one the sheet doesn't list. <span class="flag">*</span> = layout on the source sheet was unclear; check it.</p>`;
 }
+/* Soundview YMCA Stingrays short course team records (from the record board; times and dates only) */
+const REC_SRC='Soundview YMCA Stingrays short course team records board';
+const REC_GROUPS=['10U','11-12','13-14','Senior'];
+const recGroup=a=>a<=10?'10U':a<=12?'11-12':a<=14?'13-14':'Senior';
+const rr=s=>Object.fromEntries(s.trim().split(/\s*;\s*/).map(x=>{const[e,t,d]=x.split(/\s+/);return[e,[t,d]]}));
+const REC={
+ '10U':{M:rr('FR50 26.98 3/18/2017;FR100 58.69 3/19/2017;FR200 2:05.57 3/17/2017;FR500 5:44.08 3/16/2017;BK50 30.96 3/26/2016;BK100 1:05.16 3/26/2016;BR50 38.81 1/28/2017;BR100 1:22.85 10/29/2016;FL50 30.77 12/11/2016;FL100 1:07.50 1/28/2017;IM100 1:08.11 3/17/2017;IM200 2:26.07 1/29/2017'),
+  F:rr('FR50 27.36 3/27/2014;FR100 1:00.20 3/27/2014;FR200 2:18.06 3/15/1988;FR500 6:14.83 3/15/1988;BK50 33.66 3/12/1990;BK100 1:11.06 3/27/2014;BR50 33.96 3/13/2014;BR100 1:17.33 3/13/2014;FL50 30.13 3/13/2014;FL100 1:08.67 3/15/1988;IM100 1:12.96 12/14/2013;IM200 2:33.97 3/13/2014')},
+ '11-12':{M:rr('FR50 24.41 4/3/2024;FR100 54.98 3/30/2017;FR200 2:00.70 3/19/2017;FR500 5:18.18 3/16/2017;BK50 28.06 3/31/2017;BK100 1:02.46 3/18/2017;BK200 2:12.74 3/17/2017;BR50 32.22 3/17/1995;BR100 1:09.86 3/18/1995;BR200 2:39.04 4/3/2024;FL50 26.85 3/17/2017;FL100 1:00.18 3/27/2021;FL200 2:18.83 4/4/2024;IM100 1:05.65 1/28/2017;IM200 2:17.54 1/13/2024;IM400 4:50.23 1/19/2024'),
+  F:rr('FR50 24.47 4/2/2009;FR100 53.64 4/2/2009;FR200 1:59.25 3/12/2009;FR500 5:31.05 3/3/2017;BK50 29.75 3/12/2023;BK100 1:03.56 3/4/2023;BK200 2:19.43 3/15/2019;BR50 30.41 3/24/2016;BR100 1:05.03 3/12/2016;BR200 2:26.48 1/24/2016;FL50 27.05 4/2/2009;FL100 59.71 3/12/2009;FL200 2:17.83 3/12/2009;IM100 1:00.94 3/11/2016;IM200 2:20.43 11/14/2015;IM400 4:52.30 2/6/2009')},
+ '13-14':{M:rr('FR50 22.58 3/15/2019;FR100 49.06 3/16/2019;FR200 1:49.62 4/13/2019;FR500 4:57.06 3/31/2017;FR1000 10:20.27 3/1/1994;FR1650 17:14.39 3/1/1996;BK100 56.47 3/16/2019;BK200 2:03.89 4/4/2025;BR100 1:03.03 3/6/2014;BR200 2:20.43 10/25/2014;FL100 53.48 3/17/2019;FL200 1:58.92 3/21/2013;IM200 2:04.09 3/17/2017;IM400 4:28.84 3/17/2018'),
+  F:rr('FR50 23.64 3/24/2011;FR100 51.56 3/24/2011;FR200 1:55.92 3/15/1990;FR500 5:09.55 3/15/1991;FR1000 11:06.27 3/15/1993;FR1650 18:20.13 3/15/1991;BK100 57.97 1/28/2017;BK200 2:04.53 3/19/2017;BR100 1:03.27 3/9/2018;BR200 2:19.40 3/10/2018;FL100 57.12 3/24/2011;FL200 2:10.01 3/12/1991;IM200 2:09.12 1/20/2018;IM400 4:45.75 10/24/2009')},
+ 'Senior':{M:rr('FR50 20.85 3/15/2008;FR100 46.33 3/16/2008;FR200 1:39.49 4/5/2017;FR500 4:34.23 4/2/2015;FR1000 9:52.58 3/5/2015;FR1650 16:17.29 11/4/2016;BK100 52.61 3/15/2003;BK200 1:56.66 3/15/1998;BR100 58.29 3/4/2010;BR200 2:07.86 3/5/2010;FL100 47.93 4/4/2017;FL200 1:44.76 4/7/2017;IM200 1:57.54 1/28/2017;IM400 4:09.67 1/27/2017'),
+  F:rr('FR50 23.65 3/15/2012;FR100 51.08 11/18/2016;FR200 1:50.68 12/9/2016;FR500 5:03.78 3/15/1993;FR1000 10:26.69 3/15/1995;FR1650 17:30.32 3/13/1995;BK100 56.27 3/10/2018;BK200 2:00.96 3/11/2018;BR100 1:03.27 3/9/2018;BR200 2:18.73 3/12/2009;FL100 54.97 3/15/1997;FL200 2:03.36 3/12/1995;IM200 2:09.14 3/15/1992;IM400 4:36.14 2/22/2019')}
+};
+let recSel={g:null};
+function vRecords(){
+ if(!S.sw.length)return `<div class="empty"><h2>No swimmers yet</h2><p class="mute">Add a swimmer to compare with the team records.</p><button class="pri" data-act="addsw">Add swimmer</button></div>`;
+ if(!S.sw.find(s=>s.id===S.sel))S.sel=S.sw[0].id;
+ const s=S.sw.find(x=>x.id===S.sel),sx=s.sex==='M'?'M':'F';
+ let h=`<div class="chips">${S.sw.map(x=>`<button class="chip" data-sel="${esc(x.id)}" aria-pressed="${x.id===S.sel}">${esc(x.name)}</button>`).join('')}</div>`;
+ const age=s.dob?ageOn(s.dob,todayStr()):null,mine=age!=null?recGroup(age):null;
+ const g=recSel.g&&REC_GROUPS.includes(recSel.g)?recSel.g:(mine||'13-14');
+ const R=REC[g][sx],gl=g==='10U'?'10 & under':g==='Senior'?'senior':g;
+ h+=`<h2 style="font-size:34px">Stingrays team records</h2><p class="mute">${esc(s.name)} vs. the ${gl} ${g==='Senior'?(sx==='M'?'men':'women'):(sx==='M'?'boys':'girls')} short course records.</p>
+ <div class="chips">${REC_GROUPS.map(x=>`<button class="chip" data-recg="${x}" aria-pressed="${x===g}">${x==='10U'?'10 & U':x}${x===mine?' · now':''}</button>`).join('')}</div>`;
+ let beat=0,near=null;
+ const rows=K.filter(e=>R[e]).map(e=>{
+  const [rt,rd]=R[e],rx=ps(rt),t=s.times?.[e],b=ps(t?.t),yr=rd.split('/')[2];
+  let cell;
+  if(b==null)cell=`<div class="cut far"><b>${esc(rt)}</b>set ${yr}</div>`;
+  else{const gap=b-rx;
+   if(gap<=0){beat++;cell=`<div class="cut made"><b>${esc(rt)}</b>New record! ${fmt(-gap)} under</div>`}
+   else{const pr=Math.max(0,1-gap/rx/.2);if(!near||gap/rx<near.p)near={e,gap,p:gap/rx};
+    cell=`<div class="cut ${gap/rx<=.03?'close':'far'}"><b>${esc(rt)}</b>+${fmt(gap)} · set ${yr}<span class="bar" role="img" aria-label="${Math.round(pr*100)}% of the way"><i style="width:${(pr*100).toFixed(0)}%"></i></span></div>`}}
+  return `<div class="grid row" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.4fr)" data-time="${e}" role="button" tabindex="0"><div class="ev">${EVN[e]}</div><div class="best">${b!=null?esc(fmt(b))+swam(t?.d):'<span class="na">add</span>'}</div>${cell}</div>`}).join('');
+ if(near)h+=`<div class="card"><b>Closest record:</b> ${EVN[near.e]}, ${fmt(near.gap)} away (${(near.p*100).toFixed(1)}%).${beat?` <b>${beat}</b> record${beat>1?'s':''} beaten on paper!`:''}</div>`;
+ h+=`<div class="grid ghead" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.4fr)"><div>Event</div><div>Best</div><div>Team record</div></div>${rows}
+ <p class="small mute">From the ${REC_SRC} (individual events). The bar fills as a time closes in; empty means 20% or more away. A record only counts when swum for the team at the right age, so "beaten on paper" isn't official.</p>`;
+ return h;
+}
+
 function render(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  if(!S.mode){$('#app').innerHTML='<p class="mute">Loading…</p>';return}
- const f={cuts:vCuts,meets:vMeets,swimmers:vSwimmers,standards:vStandards}[S.tab];
+ const f={cuts:vCuts,meets:vMeets,records:vRecords,swimmers:vSwimmers,standards:vStandards}[S.tab];
  const keep=S.tab==='meets'?{d:$('#em_d')?.value,t:$('#em_t')?.value,open:$('details.card')?.open}:null;
  $('#app').innerHTML=f();
  if(keep){if(keep.d)$('#em_d').value=keep.d;if(keep.t)$('#em_t').value=keep.t;if(keep.open)$('details.card').open=true;if(S.draft)showDraft()}
@@ -332,7 +375,8 @@ function showDraft(){
 document.addEventListener('click',ev=>{
  const t=ev.target.closest('button,[data-time],[data-cut]');if(!t)return;
  if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
- if(t.dataset.sel){S.sel=t.dataset.sel;try{localStorage.setItem('swimcuts.sel',S.sel)}catch(e){}render();return}
+ if(t.dataset.recg){recSel.g=t.dataset.recg;render();return}
+ if(t.dataset.sel){recSel.g=null;S.sel=t.dataset.sel;try{localStorage.setItem('swimcuts.sel',S.sel)}catch(e){}render();return}
  if(t.dataset.time){editTime(t.dataset.time);return}
  if(t.dataset.cut){editCut(t.dataset.cut);return}
  const a=t.dataset.act;
